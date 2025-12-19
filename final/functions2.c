@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_net.h>
-#include <SDL2/SDL_mixer.h>
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL_ttf.h>
+#include "include/SDL2/SDL.h"
+#include "include/SDL2/SDL_net.h"
+#include "include/SDL2/SDL_mixer.h"
+#include "include/SDL2/SDL_image.h"
+#include "include/SDL2/SDL_ttf.h"
 #include <stdbool.h>
 #include <unistd.h>
 #include <dirent.h>
@@ -143,6 +143,42 @@ int tableau[6][7];
 int j = 1;
 int *pj = &j;
 Mix_Chunk *chooseRandSound();
+void printFileProperties(struct stat stats);
+const char *get_ip();
+int printreplayfiles();
+int printmusicfiles(TTF_Font *font, SDL_Renderer *renderer, int num);
+void print_replay_title();
+void print_files(TTF_Font *font, SDL_Renderer *renderer, int num);
+void replayGame(int num);
+void append(char *s, char c);
+void pop(char *s);
+void launchmusic(int i);
+void print_bg();
+void print_ip_renderer(TTF_Font *font, SDL_Renderer *renderer, char *texte);
+int init(SDL_Window **window, SDL_Renderer **renderer, int w, int h);
+SDL_Texture *loadImage(const char path[], SDL_Renderer *renderer);
+int setWindowColor(SDL_Renderer *renderer, SDL_Color color);
+void printText(TTF_Font *font, SDL_Renderer *renderer, SDL_Color color, char *texte, SDL_Rect *dest, SDL_Color bgcolor);
+void print_menu_opts(TTF_Font *font, SDL_Renderer *renderer, int num);
+void print_play_opts(TTF_Font *font, SDL_Renderer *renderer, int num);
+void print_settings_opts(TTF_Font *font, SDL_Renderer *renderer, int num);
+void print_pseudo_maker(TTF_Font *font, SDL_Renderer *renderer, char *texte);
+void get_user_vars(TTF_Font *font, SDL_Renderer *renderer);
+bool file_exists(const char *filename);
+
+int SDL_RenderFillCircle(SDL_Renderer *renderer, int x, int y, int radius);
+int printChooseArrow(SDL_Renderer *renderer, int num);
+int createTableau(SDL_Renderer *renderer);
+int InsertCoin(SDL_Renderer *renderer, int num, FILE *replayfile);
+void turnsreplay(char *p);
+void createtab();
+void printtab();
+int loadTableau(SDL_Renderer *renderer);
+void musicFinishedCallback();
+
+int replacer(int line, char *wrline);
+int convertvalue(int v);
+void createConfFile();
 
 void append(char *s, char c)
 {

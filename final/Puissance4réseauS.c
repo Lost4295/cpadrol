@@ -8,8 +8,8 @@
 #include <time.h>
 #include <stdbool.h>
 #define SDL_MAIN_HANDLED
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_net.h>
+#include "include/SDL2/SDL.h"
+#include "include/SDL2/SDL_net.h"
 unsigned int PORT = 42069;
 
 #define LIGNES 6
