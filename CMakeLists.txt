@@ -1,137 +1,45 @@
-cmake_minimum_required(VERSION 4.0)
-project(cpadrol)
+cmake_minimum_required(VERSION 3.10)
+project(cpadrol C)
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_C_STANDARD 11)
 
-include_directories(final/SDL2)
+# --- SDL2 local folder (Windows, libs incluses dans ton repo) ---
+# On ajoute juste le dossier include/ et le dossier lib/
 include_directories(final/SDL2/include)
-include_directories(final/SDL2/include/SDL2)
 
-add_executable(cpadrol
-        final/fonts/Roboto.ttf
-        final/images/arrow.png
-        final/images/image.jpeg
-        final/images/mathis.png
-        final/images/p.jpg
-        final/images/ylan.png
-        final/images/zacharie.png
-        final/music/n/coin1.mp3
-        final/music/n/coin1.wav
-        final/music/n/coin2.mp3
-        final/music/n/coin2.wav
-        final/music/n/coin3.mp3
-        final/music/n/coin3.wav
-        final/music/n/coin4.mp3
-        final/music/n/coin4.wav
-        final/music/n/congratulations.mp3
-        final/music/n/congratulations.wav
-        final/music/n/error.mp3
-        final/music/n/error.wav
-        final/music/n/lose.mp3
-        final/music/n/lose.wav
-        final/music/n/muscong.mp3
-        final/music/n/muscong.wav
-        final/music/n/scratch.wav
-        final/music/n/WMusic.mp3
-        final/music/music1.mp3
-        final/music/music2.mp3
-        final/music/music3.mp3
-        final/music/music4.mp3
-        final/music/music5.mp3
-        final/music/music6.mp3
-        final/SDL2/include/SDL2/begin_code.h
-        final/SDL2/include/SDL2/close_code.h
-        final/SDL2/include/SDL2/SDL.h
-        final/SDL2/include/SDL2/SDL_assert.h
-        final/SDL2/include/SDL2/SDL_atomic.h
-        final/SDL2/include/SDL2/SDL_audio.h
-        final/SDL2/include/SDL2/SDL_bits.h
-        final/SDL2/include/SDL2/SDL_blendmode.h
-        final/SDL2/include/SDL2/SDL_clipboard.h
-        final/SDL2/include/SDL2/SDL_config.h
-        final/SDL2/include/SDL2/SDL_cpuinfo.h
-        final/SDL2/include/SDL2/SDL_egl.h
-        final/SDL2/include/SDL2/SDL_endian.h
-        final/SDL2/include/SDL2/SDL_error.h
-        final/SDL2/include/SDL2/SDL_events.h
-        final/SDL2/include/SDL2/SDL_filesystem.h
-        final/SDL2/include/SDL2/SDL_gamecontroller.h
-        final/SDL2/include/SDL2/SDL_gesture.h
-        final/SDL2/include/SDL2/SDL_guid.h
-        final/SDL2/include/SDL2/SDL_haptic.h
-        final/SDL2/include/SDL2/SDL_hidapi.h
-        final/SDL2/include/SDL2/SDL_hints.h
-        final/SDL2/include/SDL2/SDL_image.h
-        final/SDL2/include/SDL2/SDL_joystick.h
-        final/SDL2/include/SDL2/SDL_keyboard.h
-        final/SDL2/include/SDL2/SDL_keycode.h
-        final/SDL2/include/SDL2/SDL_loadso.h
-        final/SDL2/include/SDL2/SDL_locale.h
-        final/SDL2/include/SDL2/SDL_log.h
-        final/SDL2/include/SDL2/SDL_main.h
-        final/SDL2/include/SDL2/SDL_messagebox.h
-        final/SDL2/include/SDL2/SDL_metal.h
-        final/SDL2/include/SDL2/SDL_misc.h
-        final/SDL2/include/SDL2/SDL_mixer.h
-        final/SDL2/include/SDL2/SDL_mouse.h
-        final/SDL2/include/SDL2/SDL_mutex.h
-        final/SDL2/include/SDL2/SDL_name.h
-        final/SDL2/include/SDL2/SDL_net.h
-        final/SDL2/include/SDL2/SDL_opengl.h
-        final/SDL2/include/SDL2/SDL_opengl_glext.h
-        final/SDL2/include/SDL2/SDL_opengles.h
-        final/SDL2/include/SDL2/SDL_opengles2.h
-        final/SDL2/include/SDL2/SDL_opengles2_gl2.h
-        final/SDL2/include/SDL2/SDL_opengles2_gl2ext.h
-        final/SDL2/include/SDL2/SDL_opengles2_gl2platform.h
-        final/SDL2/include/SDL2/SDL_opengles2_khrplatform.h
-        final/SDL2/include/SDL2/SDL_pixels.h
-        final/SDL2/include/SDL2/SDL_platform.h
-        final/SDL2/include/SDL2/SDL_power.h
-        final/SDL2/include/SDL2/SDL_quit.h
-        final/SDL2/include/SDL2/SDL_rect.h
-        final/SDL2/include/SDL2/SDL_render.h
-        final/SDL2/include/SDL2/SDL_revision.h
-        final/SDL2/include/SDL2/SDL_rwops.h
-        final/SDL2/include/SDL2/SDL_scancode.h
-        final/SDL2/include/SDL2/SDL_sensor.h
-        final/SDL2/include/SDL2/SDL_shape.h
-        final/SDL2/include/SDL2/SDL_stdinc.h
-        final/SDL2/include/SDL2/SDL_surface.h
-        final/SDL2/include/SDL2/SDL_system.h
-        final/SDL2/include/SDL2/SDL_syswm.h
-        final/SDL2/include/SDL2/SDL_test.h
-        final/SDL2/include/SDL2/SDL_test_assert.h
-        final/SDL2/include/SDL2/SDL_test_common.h
-        final/SDL2/include/SDL2/SDL_test_compare.h
-        final/SDL2/include/SDL2/SDL_test_crc32.h
-        final/SDL2/include/SDL2/SDL_test_font.h
-        final/SDL2/include/SDL2/SDL_test_fuzzer.h
-        final/SDL2/include/SDL2/SDL_test_harness.h
-        final/SDL2/include/SDL2/SDL_test_images.h
-        final/SDL2/include/SDL2/SDL_test_log.h
-        final/SDL2/include/SDL2/SDL_test_md5.h
-        final/SDL2/include/SDL2/SDL_test_memory.h
-        final/SDL2/include/SDL2/SDL_test_random.h
-        final/SDL2/include/SDL2/SDL_thread.h
-        final/SDL2/include/SDL2/SDL_timer.h
-        final/SDL2/include/SDL2/SDL_touch.h
-        final/SDL2/include/SDL2/SDL_ttf.h
-        final/SDL2/include/SDL2/SDL_types.h
-        final/SDL2/include/SDL2/SDL_version.h
-        final/SDL2/include/SDL2/SDL_video.h
-        final/SDL2/include/SDL2/SDL_vulkan.h
-        final/config.txt
+# Si tu as des .dll + .lib dans final/SDL2/lib
+link_directories(final)
+link_directories(final/SDL2)
+
+# --- Sources du projet ---
+set(SOURCES
         final/functions2.c
         final/menu.c
         final/Puissance4réseauC.c
         final/Puissance4réseauS.c
         final/replayer.c
-        final/SDL2.dll
-        final/SDL2_image.dll
-        final/SDL2_mixer.dll
-        final/SDL2_net.dll
-        final/SDL2_ttf.dll
-        final/libssp-0.dll
+        final/headers/include.h
+        final/headers/consts.h
+        final/headers/audio.h
+        final/headers/files.h
+        final/utils.h
+        final/headers/graphics.h
+        final/headers/menu.h
+        final/headers/controller.h
+        final/headers/network.h
+        final/headers/replay.h
+        final/headers/game.h
+        final/headers/global_state.h
+)
 
+add_executable(cpadrol ${SOURCES})
+
+# --- Linking des libs SDL2 ---
+target_link_libraries(cpadrol
+        SDL2
+        SDL2main
+        SDL2_image
+        SDL2_mixer
+        SDL2_ttf
+        SDL2_net
 )

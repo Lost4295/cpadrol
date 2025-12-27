@@ -1,0 +1,141 @@
+//
+// Created by Ylan on 26/12/2025.
+//
+
+#ifndef CPADROL_GLOBAL_STATE_H
+#define CPADROL_GLOBAL_STATE_H
+
+#include "SDL2/SDL.h"
+#include "SDL2/SDL_ttf.h"
+#include "SDL2/SDL_mixer.h"
+#include "SDL2/SDL_net.h"
+#include <stdbool.h>
+#include <stdio.h>
+
+typedef struct AppContext {
+    SDL_Window *window;
+    SDL_Renderer *renderer;
+
+    SDL_Texture *texture;
+    SDL_Texture *text;
+
+    TTF_Font *font;
+    TTF_Font *titleFont;
+    TTF_Font *littleFont;
+    TTF_Font *bgfont;
+
+    int width;
+    int height;
+} AppContext;
+typedef struct UIState {
+    // Rectangles immobiles
+    SDL_Rect color_rect;
+    SDL_Rect color_rect2;
+    SDL_Rect color_rect3;
+    SDL_Rect color_rect4;
+
+    SDL_Rect hcolor_rect;
+    SDL_Rect hcolor_rect2;
+    SDL_Rect hcolor_rect3;
+    SDL_Rect hcolor_rect4;
+
+    SDL_Rect color_knob1;
+    SDL_Rect color_knob2;
+    SDL_Rect color_knob3;
+    SDL_Rect color_knob4;
+
+    float color_slider_value;
+    float color_slider_value2;
+    float color_slider_value3;
+    float color_slider_value4;
+
+    bool needEnter;
+    bool adv;
+
+    char inputText[50];
+    char path[50];
+    char filename[250];
+    char buffer;
+
+} UIState;
+typedef struct AudioState {
+    Mix_Music *actmusic;
+
+    Mix_Chunk *sound1;
+    Mix_Chunk *sound2;
+    Mix_Chunk *sound3;
+    Mix_Chunk *sound4;
+
+    Mix_Chunk *error;
+    Mix_Chunk *win;
+    Mix_Chunk *lose;
+    Mix_Chunk *actsound;
+
+    int currentMusic;
+    int loop;
+    int autoMode;
+    int mute;
+} AudioState;
+typedef struct NetworkState {
+    TCPsocket tcpSocket;
+    char ip[50];
+    char *player1ps;
+    char *player2ps;
+
+    int sendErrNum;
+
+    int isLocal;
+    int isServer;
+    int isClient;
+
+    int chooseServerMenu;
+    char **clientList;
+    int clientCount;
+} NetworkState;
+typedef struct GameState {
+    int tableau[6][7];
+
+    int j;      // joueur actuel
+    int *pj;
+
+    int num;
+    int nus;
+    int nup;
+    int nuc;
+    int nur;
+
+    int ended;
+    int secret;
+
+    int menu;
+    int play;
+    int settings;
+    int colorMenu;
+    int replay;
+    int musicMenu;
+
+    int fconfig;
+    int autoReplay;
+
+    char *menuOpts[4];
+    char *settingsOpts[4];
+    char *playOpts[5];
+
+    char **clientTabList;
+    int maxFiles;
+
+    FILE *replayFile;
+
+    int first;
+} GameState;
+
+typedef struct Global {
+    AppContext app;
+    UIState ui;
+    AudioState audio;
+    NetworkState net;
+    GameState game;
+} Global;
+
+
+#endif //CPADROL_GLOBAL_STATE_H
