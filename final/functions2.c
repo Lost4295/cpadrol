@@ -25,14 +25,14 @@ void pop(char *s) {
     }
 }
 
-void *musicFinishedCallback(int numm, bool fmute) {
+void *musicFinishedCallback(int currentMusic, bool flagMute) {
     printf("Music finished.\n");
-    (numm == 6) ? (numm = 1) : (numm++);
+    (currentMusic == 6) ? (currentMusic = 1) : (currentMusic++);
     char text[50];
     char ftext[50];
     strcpy(text, "musicText/musicText");
     char num[2];
-    num[0] = numm + '0';
+    num[0] = currentMusic + '0';
     num[1] = '\0';
     strcat(text, num);
     strcat(text, ".mp3");
@@ -41,14 +41,14 @@ void *musicFinishedCallback(int numm, bool fmute) {
     strcat(ftext, text);
     replacer(MUSIC, ftext);
     replacer(LOOP, "All:1");
-    if (!fmute) {
+    if (!flagMute) {
         Mix_PlayMusic(Mix_LoadMUS(text), 0);
     }
     return NULL;
 }
 
-void launchMusic(int i, bool floop, bool fmute, struct _Mix_Music *actmusic) {
-    if (!fmute) {
+void launchMusic(int i, bool flagLoop, bool flagMute, struct _Mix_Music *actmusic) {
+    if (!flagMute) {
         char path[30];
         char musique[20];
         char num[2];
@@ -62,10 +62,10 @@ void launchMusic(int i, bool floop, bool fmute, struct _Mix_Music *actmusic) {
         Mix_FreeMusic(actmusic);
         strcat(path, musique);
         actmusic = Mix_LoadMUS(musique);
-        if (floop == 1) {
+        if (flagLoop == 1) {
             Mix_PlayMusic(actmusic, -1);
         } else {
-            Mix_HookMusicFinished(musicFinishedCallback(i, fmute));
+            Mix_HookMusicFinished(musicFinishedCallback(i, flagMute));
             Mix_PlayMusic(actmusic, 0);
         }
         replacer(MUSIC, path);
@@ -361,9 +361,7 @@ void loadSounds(Global *global) {
     }
 }
 
-void get_user_vars(TTF_Font *font, SDL_Renderer *renderer,
-                   char **player1ps, char *path, int *numm, int *fmauto, int *fmute, int *floop,
-                   int *flagSecretYlan, int *flagSecretMathis, int *flagSecretZacharie, SDL_Window *window) {
+void get_user_vars(Global* global, int *flagSecretYlan, int *flagSecretMathis, int *flagSecretZacharie) {
     rect.x = 480;
     rect.y = 140;
     rect.w = 100;
@@ -380,10 +378,10 @@ void get_user_vars(TTF_Font *font, SDL_Renderer *renderer,
             char *ane;
             p = strtok(NULL, d);
             ane = strtok(p, n);
-            player1ps = malloc(sizeof(char) * strlen(ane) + 1);
-            strcpy(player1ps, ane);
+            global->net.player1ps = malloc(sizeof(char) * strlen(ane) + 1);
+            strcpy(global->net.player1ps, ane);
             int len = strlen(ane);
-            player1ps[len] = '\0';
+            global->net.player1ps[len] = '\0';
             strcpy(texte, "Bonjour, ");
             strcat(texte, ane);
             strcat(texte, " !");
@@ -397,19 +395,19 @@ void get_user_vars(TTF_Font *font, SDL_Renderer *renderer,
         } else if (strcmp(p, "Music") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
-            strcpy(path, ps);
+            strcpy(global->ui.path, ps);
             char *a = strtok(ps, m);
             char *nt = strtok(a, ".");
-            *numm = atoi(nt);
+            global->audio.currentMusic = atoi(nt);
         } else if (strcmp(p, "All") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
-            *fmauto = atoi(ps);
-            (*fmauto) ? (*floop = 0) : (*floop = 1);
+            global->audio.autoMode = atoi(ps);
+            (global->audio.autoMode) ? (global->audio.loop = 0) : (global->audio.loop = 1);
         } else if (strcmp(p, "Mute") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
-            *fmute = atoi(ps);
+            global->audio.mute = atoi(ps);
         } else if (strcmp(p, "Red") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
@@ -429,9 +427,9 @@ void get_user_vars(TTF_Font *font, SDL_Renderer *renderer,
         }
     }
     fclose(file);
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Bienvenue !", texte, window);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Bienvenue !", texte, global->app.window);
 
-    SDL_RenderPresent(renderer);
+    SDL_RenderPresent(global->app.renderer);
 }
 
 bool file_exists(const char *filename) {
@@ -1888,7 +1886,7 @@ Mix_Chunk *chooseRandSound(Global *global) {
     }
 }
 
-void reprint(Global *global, int nup, int nus, int num, int numm, bool flocal, bool fserver,
+void reprint(Global *global, int nup, int nus, int num, int currentMusic, bool flocal, bool fserver,
              bool fclient, bool fplay, bool fmplay, bool fmreplay, bool fccolor,
              bool fsettings, bool fmenu, bool fconfig, bool freplay, bool fchmusic, char *inputText, bool ended) {
     if (flocal || fserver || fclient || fplay) {
@@ -1907,14 +1905,14 @@ void reprint(Global *global, int nup, int nus, int num, int numm, bool flocal, b
         print_menu_opts(global, num);
     } else if (fconfig) {
         if (strlen(inputText) > 0) {
-            print_pseudo_maker(global->app.font, global->app.renderer, inputText);
+            print_pseudo_maker(global, inputText);
         } else {
-            print_pseudo_maker(global->app.font, global->app.renderer, " ");
+            print_pseudo_maker(global, " ");
         }
     } else if (freplay) {
     } else if (fchmusic) {
         print_music_title(global);
-        printmusicfiles(global, numm);
+        printmusicfiles(global, currentMusic);
     } else if (ended) {
         printText(global->app.font, global->app.renderer, white_color, "Appuyez sur entrée pour revenir au menu.",
                   &authors, black_color);

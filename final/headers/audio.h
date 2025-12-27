@@ -9,9 +9,9 @@
 #include <stdbool.h>
 
 Mix_Chunk *chooseRandSound(Global * global);
-void launchMusic(int i, bool floop, bool fmute, struct _Mix_Music *actmusic);
+void launchMusic(int i, bool flagLoop, bool flagMute, struct _Mix_Music *actmusic);
 void loadSounds(Global *global);
-void *musicFinishedCallback(int numm, bool fmute);
+void *musicFinishedCallback(int currentMusic, bool flagMute);
 
 
 #endif //CPADROL_AUDIO_H

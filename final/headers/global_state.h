@@ -141,12 +141,9 @@ void free_global_state(Global *global);
 
 int init(Global * global);
 
+void get_user_vars(Global* global, int *flagSecretYlan, int *flagSecretMathis, int *flagSecretZacharie);
 
-void get_user_vars(TTF_Font *font, SDL_Renderer *renderer,
-                   char **player1ps, char *path, int *numm, int *fmauto, int *fmute, int *floop,
-                   int *flagSecretYlan, int *flagSecretMathis, int *flagSecretZacharie, SDL_Window *window);
-
-void reprint(SDL_Renderer *renderer, TTF_Font *font, int nup, int nus, int num, int numm, bool flocal, bool fserver,
+void reprint(SDL_Renderer *renderer, TTF_Font *font, int nup, int nus, int num, int currentMusic, bool flocal, bool fserver,
              bool fclient, bool fplay, bool fmplay, bool fmreplay, bool fccolor,
              bool fsettings, bool fmenu, bool fconfig, bool freplay, bool fchmusic, char *inputText, bool ended);
 
