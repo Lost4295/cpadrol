@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-void replayGame(int num, Global *global);
+void replayGame(Global *global);
 
 void turnsreplay(char *p, Global* global);
 

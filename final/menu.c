@@ -12,11 +12,11 @@
 #include "utils.h"
 //  ------------------- VARIABLES GLOBALES ------------------- //
 
-int num = 0, nus = 0, nup = 0, nuc = 0, nur = 0, nuch = 0;
+int num = 0, nus = 0, nup = 0, nuc = 0, nuch = 0;
 int fmplay = 0, fmreplay = 0, fccolor = 0, fsettings = 0, fmenu = 0, fchserv = 0, fplay = 0, fconfig = 1, freplay = 0,
         fchmusic = 0;
 int ccpt = 0;
-int maxfiles = 0;
+
 
 int joueurActuel = 1;
 
@@ -70,7 +70,7 @@ int main(int argc, char *argv[]) {
         fmenu = 1;
         closedir(test);
         print_menu_opts(global);
-        get_user_vars(global,);
+        get_user_vars(global);
         if (global->ui.path[0] != '\0') {
             char text[50];
             strcpy(text, "musicText/musicText");
@@ -180,8 +180,8 @@ int main(int argc, char *argv[]) {
                             print_settings_opts(global, nus);
                         }
                         if (fmreplay) {
-                            (nur == 0) ? nur = maxfiles - 2 : nur--;
-                            print_files(global, nur, maxfiles);
+                            (global->game.indexOfReplayFile == 0) ? global->game.indexOfReplayFile = global->game.maxFiles - 2 : global->game.indexOfReplayFile--;
+                            print_files(global, global->game.indexOfReplayFile, global->game.maxFiles);
                         }
                         if (fchmusic) {
                             (global->audio.currentMusic == 0) ? global->audio.currentMusic = 5
@@ -209,8 +209,8 @@ int main(int argc, char *argv[]) {
                             print_settings_opts(global, nus);
                         }
                         if (fmreplay) {
-                            (nur == maxfiles - 2) ? nur = 0 : nur++;
-                            print_files(global, nur, maxfiles);
+                            (global->game.indexOfReplayFile == global->game.maxFiles - 2) ? global->game.indexOfReplayFile = 0 : global->game.indexOfReplayFile++;
+                            print_files(global, global->game.indexOfReplayFile, global->game.maxFiles);
                         }
                         if (fchmusic) {
                             (global->audio.currentMusic == 5) ? global->audio.currentMusic = 0
@@ -295,7 +295,7 @@ int main(int argc, char *argv[]) {
                             freplay = 0;
                             SDL_RenderClear(global->app.renderer);
                             print_replay_title(global);
-                            maxfiles = printreplayfiles();
+                            global->game.maxFiles = printreplayfiles(global);
                             SDL_RenderPresent(global->app.renderer);
                         } else if (fccolor) {
                             fccolor = 0;
@@ -358,7 +358,7 @@ int main(int argc, char *argv[]) {
                                     fmenu = 0;
                                     SDL_RenderClear(global->app.renderer);
                                     print_replay_title(global);
-                                    maxfiles = printreplayfiles(global);
+                                    global->game.maxFiles = printreplayfiles(global);
                                     SDL_RenderPresent(global->app.renderer);
                                     break;
                                 case 2:
@@ -454,7 +454,7 @@ int main(int argc, char *argv[]) {
                                     global->net.isLocal = 1;
                                     createReplay(global);
                                     createTableau(global);
-                                    print_turn();
+                                    print_turn(global);
                                     break;
                                 case 3:
                                     fmplay = 0;
@@ -491,13 +491,12 @@ int main(int argc, char *argv[]) {
                             createTab(global);
                             print_menu_opts(global, num);
                         } else if (fmreplay) {
-
-                            replayGame(nur);
+                            replayGame(global);
                             createTab(global);
                             fmreplay = 0;
                             fmenu = 1;
                         } else if (fchmusic) {
-                            launchMusic(global->audio.currentMusic);
+                            launchMusic(global);
                             if (global->audio.autoMode) {
                                 replacer(LOOP, "All:1");
                             } else {
@@ -518,7 +517,7 @@ int main(int argc, char *argv[]) {
                             createReplay(global);
                             createTableau(global);
                             loadTableau(global);
-                            print_turn();
+                            print_turn(global);
                         } else if (global->net.isClient && fplay && !global->game.ended &&
                                    joueurActuel == 2) // clientText turn -> serveur
                         {
@@ -549,7 +548,7 @@ int main(int argc, char *argv[]) {
                             createReplay(global);
                             createTableau(global);
                             loadTableau(global);
-                            print_turn();
+                            print_turn(global);
                         }
                         break;
                     case SDLK_m:

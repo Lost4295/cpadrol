@@ -101,7 +101,7 @@ typedef struct GameState {
     int nus;
     int nup;
     int nuc;
-    int nur;
+    int indexOfReplayFile;
 
     int ended;
     int secret;
@@ -144,7 +144,7 @@ void free_global_state(Global *global);
 
 int init(Global * global);
 
-void get_user_vars(Global* global, int *flagSecretYlan, int *flagSecretMathis, int *flagSecretZacharie);
+void get_user_vars(Global* global);
 
 void reprint(SDL_Renderer *renderer, TTF_Font *font, int nup, int nus, int num, int currentMusic, bool flocal, bool fserver,
              bool fclient, bool fplay, bool fmplay, bool fmreplay, bool fccolor,

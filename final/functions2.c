@@ -361,7 +361,7 @@ void loadSounds(Global *global) {
     }
 }
 
-void get_user_vars(Global* global, int *flagSecretYlan, int *flagSecretMathis, int *flagSecretZacharie) {
+void get_user_vars(Global* global) {
     rect.x = 480;
     rect.y = 140;
     rect.w = 100;
@@ -386,11 +386,11 @@ void get_user_vars(Global* global, int *flagSecretYlan, int *flagSecretMathis, i
             strcat(texte, ane);
             strcat(texte, " !");
             if (strcmp(ane, "Toto") == 0) {
-                *flagSecretZacharie = 1;
+                global->flagSecretZacharie = 1;
             } else if (strcmp(ane, "Titi") == 0) {
-                *flagSecretYlan = 1;
+                global->flagSecretYlan = 1;
             } else if (strcmp(ane, "Tata") == 0) {
-                *flagSecretMathis = 1;
+                global->flagSecretMathis = 1;
             }
         } else if (strcmp(p, "Music") == 0) {
             p = strtok(NULL, d);
@@ -606,12 +606,12 @@ int InsertCoin(Global *global, int selectedColumn) {
     }
     verifyWin(global);
     (*global->game.pj == 1) ? (*global->game.pj = 2) : (*global->game.pj = 1);
-    print_turn();
+    print_turn(global,);
 }
 
-void checkSecretPions(int i, int j, Global *global,bool flagSecretYlan, bool flagSecretMathis, bool flagSecretZacharie) {
+void checkSecretPions(int i, int j, Global *global) {
     SDL_Rect rct = {j * 50 + 28, i * 50 + 28, 35, 35};
-    if ((flagSecretYlan && global->game.tableau[i][j] == 1) || (flagSecretYlan && global->game.tableau[i][j] == 3) ||
+    if ((global->flagSecretYlan && global->game.tableau[i][j] == 1) || (global->flagSecretYlan && global->game.tableau[i][j] == 3) ||
         ((global->net.isClient || global->net.isServer) && (strcmp("Titi", global->net.player2ps) == 0 &&
                                                             (global->game.tableau[i][j] == 2 ||
                                                              global->game.tableau[i][j] == 4)))) {
@@ -626,8 +626,8 @@ void checkSecretPions(int i, int j, Global *global,bool flagSecretYlan, bool fla
         SDL_DestroyTexture(img_texture);
         SDL_FreeSurface(image);
     }
-    if ((flagSecretMathis && global->game.tableau[i][j] == 1) ||
-        (flagSecretMathis && global->game.tableau[i][j] == 3) ||
+    if ((global->flagSecretMathis && global->game.tableau[i][j] == 1) ||
+        (global->flagSecretMathis && global->game.tableau[i][j] == 3) ||
         ((global->net.isClient || global->net.isServer) && (strcmp("Tata", global->net.player2ps) == 0 &&
                                                             (global->game.tableau[i][j] == 2 ||
                                                              global->game.tableau[i][j] == 4)))) {
@@ -643,8 +643,8 @@ void checkSecretPions(int i, int j, Global *global,bool flagSecretYlan, bool fla
         SDL_DestroyTexture(img_texture);
         SDL_FreeSurface(image);
     }
-    if ((flagSecretZacharie && global->game.tableau[i][j] == 1) ||
-        (flagSecretZacharie && global->game.tableau[i][j] == 3) ||
+    if ((global->flagSecretZacharie && global->game.tableau[i][j] == 1) ||
+        (global->flagSecretZacharie && global->game.tableau[i][j] == 3) ||
         ((global->net.isClient || global->net.isServer) && (strcmp("Toto", global->net.player2ps) == 0 &&
                                                             (global->game.tableau[i][j] == 2 ||
                                                              global->game.tableau[i][j] == 4)))) {
@@ -762,7 +762,7 @@ int loadTableau(Global *global) {
             }
             SDL_RenderFillCircle(global, j * 50 + 45, i * 50 + 45, 20);
 
-            checkSecretPions(i, j, global, global->flagSecretYlan, global->flagSecretMathis, global->flagSecretZacharie);
+            checkSecretPions(i, j, global);
         }
     }
     SDL_Delay(10);
@@ -780,7 +780,7 @@ void checkNull(Global *global) {
     if (global->game.tableau[0][0] && global->game.tableau[0][1] && global->game.tableau[0][2] &&
         global->game.tableau[0][3] && global->game.tableau[0][4] && global->game.tableau[0][5] &&
         global->game.tableau[0][6]) {
-        return endgame(NULL, 0);
+        return endgame(-1, 0, global);
     }
 }
 
@@ -802,7 +802,7 @@ void checkLines(Global *global) {
                     global->game.tableau[i][j + 2] = 4;
                     global->game.tableau[i][j + 3] = 4;
                 }
-                return endgame(global->game.joueur, 1);
+                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1, global);
             }
         }
     }
@@ -826,7 +826,7 @@ void checkColumns(Global *global) {
                     global->game.tableau[i + 2][j] = 4;
                     global->game.tableau[i + 3][j] = 4;
                 }
-                return endgame(global->game.joueur, 1);
+                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1, global);
             }
         }
     }
@@ -850,7 +850,7 @@ void checkDiagonals(Global *global) {
                     global->game.tableau[i + 2][j + 2] = 4;
                     global->game.tableau[i + 3][j + 3] = 4;
                 }
-                return endgame(global->game.joueur, 1);
+                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1, global);
             } else if (global->game.tableau[i][j] == global->game.tableau[i + 1][j - 1] &&
                        global->game.tableau[i][j] == global->game.tableau[i + 2][j - 2] &&
                        global->game.tableau[i][j] == global->game.tableau[i + 3][j - 3] &&
@@ -867,13 +867,13 @@ void checkDiagonals(Global *global) {
                     global->game.tableau[i + 2][j - 2] = 4;
                     global->game.tableau[i + 3][j - 3] = 4;
                 }
-                return endgame(global->game.joueur, 1);
+                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1,global);
             }
         }
     }
 }
 
-void endgame(int *wjoueur, int result, int ended, Global *global) {
+void endgame(int joueurGagnant, int result, Global *global) {
     printTab(global);
     loadTableau(global);
     SDL_Delay(100);
@@ -893,7 +893,7 @@ void endgame(int *wjoueur, int result, int ended, Global *global) {
         strcat(wj, n);
         strcat(wj, a);
         printText(global->app.font, global->app.renderer, white_color, wj, &authors, black_color);
-        printf("%d gagne la partie !\n", *wjoueur);
+        printf("%d gagne la partie !\n", joueurGagnant);
         Mix_PlayChannel(-1, global->audio.win, 0);
     }
     if (global->net.isServer && global->game.joueur == 1 || global->net.isClient && global->game.joueur == 2) {
@@ -903,8 +903,7 @@ void endgame(int *wjoueur, int result, int ended, Global *global) {
         Mix_PlayChannel(-1, global->audio.lose, 0);
         printText(global->app.font, global->app.renderer, white_color, "Dommage !", &fin, black_color);
     }
-    int *pended = &ended;
-    *pended = 1;
+    global->game.ended = true;
 }
 
 void printFileProperties(struct stat stats) {
@@ -1281,7 +1280,7 @@ void print_files(Global *global, int num, int maxfiles) {
     SDL_RenderPresent(global->app.renderer);
 }
 
-void replayGame(int num, Global *global) {
+void replayGame(Global *global) {
     struct stat stats;
     DIR *d;
     FILE *f;
@@ -1293,7 +1292,7 @@ void replayGame(int num, Global *global) {
 #ifdef _DIRENT_HAVE_D_TYPE
             if (dir->d_type == DT_REG)
             {
-                if (i == num)
+                if (i == global->game.indexOfReplayFile)
                 {
                     char filename[100];
                     strcpy(filename, "replays/");
@@ -1476,7 +1475,7 @@ void replayGame(int num, Global *global) {
             stat(global->ui.path, &path_stat);
             if (S_ISREG(path_stat.st_mode)) {
                 {
-                    if (i == num) {
+                    if (i == global->game.indexOfReplayFile) {
                         char filename[100];
                         strcpy(filename, "replays/");
                         strcat(filename, dir->d_name);
@@ -1881,12 +1880,11 @@ Mix_Chunk *chooseRandSound(Global *global) {
     }
 }
 
-void reprint(Global *global, int nup, int nus, int num, int currentMusic, bool flocal, bool fserver,
-             bool fclient, bool fplay, bool fmplay, bool fmreplay, bool fccolor,
-             bool fsettings, bool fmenu, bool fconfig, bool freplay, bool fchmusic, char *inputText, bool ended) {
-    if (flocal || fserver || fclient || fplay) {
+void reprint(Global *global, int nup, int nus, int num,  bool fplay, bool fmplay, bool fmreplay, bool fccolor,
+             bool fsettings, bool fmenu, bool fconfig, bool freplay, bool fchmusic) {
+    if (global->net.isLocal || global->net.isServer || global->net.isClient || fplay) {
         loadTableau(global);
-        print_turn();
+        print_turn(global);
     } else if (fmplay) {
         print_play_opts(global, nup);
     } else if (fmreplay) {
@@ -1899,16 +1897,16 @@ void reprint(Global *global, int nup, int nus, int num, int currentMusic, bool f
     } else if (fmenu) {
         print_menu_opts(global, num);
     } else if (fconfig) {
-        if (strlen(inputText) > 0) {
-            print_pseudo_maker(global, inputText);
+        if (strlen(global->ui.inputText) > 0) {
+            print_pseudo_maker(global, global->ui.inputText);
         } else {
             print_pseudo_maker(global, " ");
         }
     } else if (freplay) {
     } else if (fchmusic) {
         print_music_title(global);
-        printmusicfiles(global, currentMusic);
-    } else if (ended) {
+        printmusicfiles(global, global->audio.currentMusic);
+    } else if (global->game.ended) {
         printText(global->app.font, global->app.renderer, white_color, "Appuyez sur entrée pour revenir au menu.",
                   &authors, black_color);
     }

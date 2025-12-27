@@ -19,8 +19,7 @@ void createTab(Global *global);
 
 int loadTableau(Global *global);
 
-void checkSecretPions(int i, int j, Global *global,
-                      bool flagSecretYlan, bool flagSecretMathis, bool flagSecretZacharie);
+void checkSecretPions(int i, int j, Global *global);
 
 void printTab(Global *global);
 
@@ -34,8 +33,7 @@ void checkNull(Global *global);
 
 void checkDiagonals(Global *global);
 
-void endgame(int *wjoueur, int result, SDL_Renderer *renderer, TTF_Font *font, Mix_Chunk *win, Mix_Chunk *lose,
-             bool fserver, bool fclient, int j, const int *pj, int ended);
+void endgame(int joueurGagnant, int result, Global *global);
 
 void print_turn(Global *global, int nuc);
 
