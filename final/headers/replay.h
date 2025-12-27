@@ -10,10 +10,9 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int *ended, char *player1, char *player2, bool fserver, bool fclient,
-                int j, char * path, TTF_Font *lfont);
+void replayGame(int num, Global *global);
 
-void turnsreplay(char *p, SDL_Renderer *renderer);
+void turnsreplay(char *p, Global* global);
 
 void closereplay(Global * global);
 

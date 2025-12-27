@@ -14,8 +14,7 @@
 
 int num = 0, nus = 0, nup = 0, nuc = 0, nur = 0, nuch = 0;
 int fmplay = 0, fmreplay = 0, fccolor = 0, fsettings = 0, fmenu = 0, fchserv = 0, fplay = 0, fconfig = 1, freplay = 0,
-        fchmusic = 0, flagMute = 0;
-int ended = 0;
+        fchmusic = 0;
 int ccpt = 0;
 int maxfiles = 0;
 
@@ -79,18 +78,18 @@ int main(int argc, char *argv[]) {
             num[0] = global->audio.currentMusic + '0';
             num[1] = '\0';
             strcat(text, num);
-            global->audio.actmusic = Mix_LoadMUS(global->ui.path);
-            if (!global->audio.actmusic) {
+            global->audio.currentMusicMixMusic = Mix_LoadMUS(global->ui.path);
+            if (!global->audio.currentMusicMixMusic) {
                 printf("Error loading musicText: %s\n", Mix_GetError());
                 return false;
             }
             // Play musicText forever
-            if (!flagMute) {
+            if (!global->audio.mute) {
                 if (global->audio.autoMode) {
-                    Mix_PlayMusic(global->audio.actmusic, 0);
-                    Mix_HookMusicFinished(musicFinishedCallback(global->audio.currentMusic, flagMute));
+                    Mix_PlayMusic(global->audio.currentMusicMixMusic, 0);
+                    Mix_HookMusicFinished(musicFinishedCallback(global));
                 } else {
-                    Mix_PlayMusic(global->audio.actmusic, -1);
+                    Mix_PlayMusic(global->audio.currentMusicMixMusic, -1);
                 }
             }
         }
@@ -226,7 +225,7 @@ int main(int argc, char *argv[]) {
                     case SDLK_LEFT:
                     left:
                         printf("sym left\n '%s'\n", global->net.player1ps);
-                        if ((fplay && global->net.isLocal && !ended) ||
+                        if ((fplay && global->net.isLocal && !global->game.ended) ||
                             (fplay && global->net.isServer && joueurActuel == 1) ||
                             (fplay && global->net.isClient && joueurActuel == 2)) {
                             (nuc == 0) ? nuc = 6 : nuc--;
@@ -239,7 +238,7 @@ int main(int argc, char *argv[]) {
                     case SDLK_RIGHT:
                     right:
                         printf("sym right\n");
-                        if ((fplay && global->net.isLocal && !ended) ||
+                        if ((fplay && global->net.isLocal && !global->game.ended) ||
                             (fplay && global->net.isServer && joueurActuel == 1) ||
                             (fplay && global->net.isClient && joueurActuel == 2)) {
                             (nuc == 6) ? nuc = 0 : nuc++;
@@ -269,7 +268,7 @@ int main(int argc, char *argv[]) {
                             fmenu = 1;
                             fplay = 0;
                             global->net.isLocal = 0;
-                            if (!ended) {
+                            if (!global->game.ended) {
                                 fclose(global->game.replayFile);
                                 remove(global->ui.filename);
                                 printf("File deleted.\n");
@@ -323,8 +322,8 @@ int main(int argc, char *argv[]) {
                             replacer(BLUE, text3);
                             replacer(ALPHA, text4);
                             print_settings_opts(global, nus);
-                        } else if (ended) {
-                            ended = 0;
+                        } else if (global->game.ended) {
+                            global->game.ended = 0;
                             fplay = 0;
                             fmenu = 1;
                             global->net.isLocal = 0;
@@ -397,7 +396,7 @@ int main(int argc, char *argv[]) {
                                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Changement de Musique",
                                                              "Appuyez sur Echap pour quitter.\nAppuyez sur A pour jouer la musique actuelle.\nAppuyez sur L pour jouer la musique en boucle.\nAppuyez sur + pour augmenter le volume.\nAppuyez sur - pour diminuer le volume.\nAppuyez sur M pour couper la musique.\nAppuyez sur P pour mettre en pause la musique.",
                                                              NULL);
-                                    if (flagMute) {
+                                    if (global->audio.mute) {
                                         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Mute",
                                                                  "La musique est actuellement en mute.\nAppuyez sur M pour la remettre.",
                                                                  NULL);
@@ -431,7 +430,7 @@ int main(int argc, char *argv[]) {
                                     global->net.tcpSocket = createServer();
                                     fplay = 1;
                                     SDL_RenderClear(global->app.renderer);
-                                    createtab(global);
+                                    createTab(global);
                                     createReplay(global);
                                     createTableau(global);
                                     loadTableau(global);
@@ -443,7 +442,7 @@ int main(int argc, char *argv[]) {
                                     print_ip_renderer(global, " ");
                                     break;
                                 case 2:
-                                    createtab(global);
+                                    createTab(global);
                                     SDL_SetRenderDrawColor(global->app.renderer, 147, 172, 234, 145);
                                     SDL_RenderFillRect(global->app.renderer, NULL);
                                     SDL_RenderPresent(global->app.renderer);
@@ -475,26 +474,26 @@ int main(int argc, char *argv[]) {
                                 default:
                                     break;
                             }
-                        } else if (fplay && global->net.isLocal && !ended) {
+                        } else if (fplay && global->net.isLocal && !global->game.ended) {
                             SDL_RenderClear(global->app.renderer);
                             loadTableau(global);
                             SDL_Delay(50);
                             InsertCoin(global, nuc);
                             SDL_RenderPresent(global->app.renderer);
-                        } else if (ended) {
-                            ended = 0;
+                        } else if (global->game.ended) {
+                            global->game.ended = 0;
                             fplay = 0;
                             fmenu = 1;
                             global->net.isLocal = 0;
                             nuc = 0;
                             joueurActuel = 1;
                             closereplay(global);
-                            createtab(global);
+                            createTab(global);
                             print_menu_opts(global, num);
                         } else if (fmreplay) {
 
                             replayGame(nur);
-                            createtab(global);
+                            createTab(global);
                             fmreplay = 0;
                             fmenu = 1;
                         } else if (fchmusic) {
@@ -515,12 +514,12 @@ int main(int argc, char *argv[]) {
                             global->net.tcpSocket = createClient(ip);
                             fplay = 1;
                             SDL_RenderClear(global->app.renderer);
-                            createtab(global);
+                            createTab(global);
                             createReplay(global);
                             createTableau(global);
                             loadTableau(global);
                             print_turn();
-                        } else if (global->net.isClient && fplay && !ended &&
+                        } else if (global->net.isClient && fplay && !global->game.ended &&
                                    joueurActuel == 2) // clientText turn -> serveur
                         {
                             SDL_RenderClear(global->app.renderer);
@@ -529,7 +528,7 @@ int main(int argc, char *argv[]) {
                             sendMove(global, nuc);
                             InsertCoin(global, nuc);
                             SDL_RenderPresent(global->app.renderer);
-                        } else if (global->net.isServer && fplay && !ended && joueurActuel == 1) {
+                        } else if (global->net.isServer && fplay && !global->game.ended && joueurActuel == 1) {
                             SDL_RenderClear(global->app.renderer);
                             loadTableau(global);
                             SDL_Delay(10);
@@ -546,7 +545,7 @@ int main(int argc, char *argv[]) {
                             fplay = 1;
                             fchserv = 0;
                             SDL_RenderClear(global->app.renderer);
-                            createtab(global);
+                            createTab(global);
                             createReplay(global);
                             createTableau(global);
                             loadTableau(global);
@@ -555,8 +554,8 @@ int main(int argc, char *argv[]) {
                         break;
                     case SDLK_m:
                         // mute musicText and all sounds
-                        flagMute = !flagMute;
-                        if (flagMute) {
+                        global->audio.mute = !global->audio.mute;
+                        if (global->audio.mute) {
                             Mix_PauseMusic();
                             Mix_Pause(-1);
                             replacer(MUTE, "Mute:1");
@@ -582,7 +581,7 @@ int main(int argc, char *argv[]) {
                             printmusicfiles(global, global->audio.currentMusic);
                             global->audio.loop = 0;
                             global->audio.autoMode = 1;
-                            Mix_HookMusicFinished(musicFinishedCallback);
+                            Mix_HookMusicFinished(musicFinishedCallback(global));
                         }
                         break;
                     case SDLK_l:
@@ -590,7 +589,7 @@ int main(int argc, char *argv[]) {
                         // auto playText musicText
                         if (fchmusic) {
                             printmusicfiles(global, global->audio.currentMusic);
-                            Mix_PlayMusic(global->audio.actmusic, -1);
+                            Mix_PlayMusic(global->audio.currentMusicMixMusic, -1);
                             global->audio.autoMode = 0;
                             global->audio.loop = 1;
                         }
@@ -724,7 +723,7 @@ int main(int argc, char *argv[]) {
                 }
             }
         }
-        if (fplay && !ended && (global->net.isClient || global->net.isServer)) {
+        if (fplay && !global->game.ended && (global->net.isClient || global->net.isServer)) {
             print_turn(global);
             if (global->net.isClient && joueurActuel == 1) {
                 int ec = receiveMove(global);
@@ -802,9 +801,9 @@ int main(int argc, char *argv[]) {
     Mix_FreeChunk(global->audio.error);
     Mix_FreeChunk(global->audio.win);
     Mix_FreeChunk(global->audio.actsound);
-    Mix_FreeMusic(global->audio.actmusic);
+    Mix_FreeMusic(global->audio.currentMusicMixMusic);
     SDL_Quit();
-    global->audio.actmusic = NULL;
+    global->audio.currentMusicMixMusic = NULL;
     global->audio.actsound = NULL;
     free_global_state(global);
     return statut;

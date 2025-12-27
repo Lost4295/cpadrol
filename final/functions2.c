@@ -25,14 +25,14 @@ void pop(char *s) {
     }
 }
 
-void *musicFinishedCallback(int currentMusic, bool flagMute) {
+void *musicFinishedCallback(Global* global) {
     printf("Music finished.\n");
-    (currentMusic == 6) ? (currentMusic = 1) : (currentMusic++);
+    (global->audio.currentMusic == 6) ? (global->audio.currentMusic = 1) : (global->audio.currentMusic++);
     char text[50];
     char ftext[50];
     strcpy(text, "musicText/musicText");
     char num[2];
-    num[0] = currentMusic + '0';
+    num[0] = global->audio.currentMusic + '0';
     num[1] = '\0';
     strcat(text, num);
     strcat(text, ".mp3");
@@ -41,32 +41,32 @@ void *musicFinishedCallback(int currentMusic, bool flagMute) {
     strcat(ftext, text);
     replacer(MUSIC, ftext);
     replacer(LOOP, "All:1");
-    if (!flagMute) {
+    if (!global->audio.mute) {
         Mix_PlayMusic(Mix_LoadMUS(text), 0);
     }
     return NULL;
 }
 
-void launchMusic(int i, bool flagLoop, bool flagMute, struct _Mix_Music *actmusic) {
-    if (!flagMute) {
+void launchMusic(Global* global) {
+    if (!global->audio.mute) {
         char path[30];
         char musique[20];
         char num[2];
-        num[0] = i + 1 + '0';
+        num[0] = global->audio.currentMusic + 1 + '0';
         num[1] = '\0';
         strcpy(path, "Music:");
         strcpy(musique, "musicText/musicText");
         strcat(musique, num);
         strcat(musique, ".mp3");
         Mix_HaltMusic();
-        Mix_FreeMusic(actmusic);
+        Mix_FreeMusic(global->audio.currentMusicMixMusic);
         strcat(path, musique);
-        actmusic = Mix_LoadMUS(musique);
-        if (flagLoop == 1) {
-            Mix_PlayMusic(actmusic, -1);
+        global->audio.currentMusicMixMusic = Mix_LoadMUS(musique);
+        if (global->audio.loop == 1) {
+            Mix_PlayMusic(global->audio.currentMusicMixMusic, -1);
         } else {
-            Mix_HookMusicFinished(musicFinishedCallback(i, flagMute));
-            Mix_PlayMusic(actmusic, 0);
+            Mix_HookMusicFinished(musicFinishedCallback(global));
+            Mix_PlayMusic(global->audio.currentMusicMixMusic, 0);
         }
         replacer(MUSIC, path);
     }
@@ -609,8 +609,7 @@ int InsertCoin(Global *global, int selectedColumn) {
     print_turn();
 }
 
-void checkSecretPions(int i, int j, Global *global,
-                      int flagSecretYlan, int flagSecretMathis, int flagSecretZacharie) {
+void checkSecretPions(int i, int j, Global *global,bool flagSecretYlan, bool flagSecretMathis, bool flagSecretZacharie) {
     SDL_Rect rct = {j * 50 + 28, i * 50 + 28, 35, 35};
     if ((flagSecretYlan && global->game.tableau[i][j] == 1) || (flagSecretYlan && global->game.tableau[i][j] == 3) ||
         ((global->net.isClient || global->net.isServer) && (strcmp("Titi", global->net.player2ps) == 0 &&
@@ -662,41 +661,39 @@ void checkSecretPions(int i, int j, Global *global,
     }
 }
 
-void
-print_turn(int *pj, SDL_Renderer *renderer, TTF_Font *lfont, bool fserver, bool fclient, int nuc, bool ended, int j,
-           Global *global) {
-    if (!ended) {
+void print_turn(Global *global,int nuc) {
+    if (!global->game.ended) {
         SDL_Rect re;
         re.x = 400;
         re.y = 50;
         char *t = "Joueur ";
         char *a = " , à toi de jouer !";
         char n[2];
-        n[0] = *pj + '0';
+        n[0] = *global->game.pj + '0';
         n[1] = '\0';
         char turn[50];
         strcpy(turn, t);
         strcat(turn, n);
         strcat(turn, a);
-        printText(lfont, renderer, white_color, turn, &re, black_color);
+        printText(global->app.littleFont, global->app.renderer, white_color, turn, &re, black_color);
         printChooseArrow(global, nuc);
         SDL_Rect re2;
         re.x = 400;
         re.y = 70;
-        if ((fserver && j == 2) || (fclient && j == 1)) {
+        if ((global->net.isServer && global->game.joueur == 2) || (global->net.isClient && global->game.joueur == 1)) {
             printf("En attente de l'autre joueur...\n");
-            printText(lfont, renderer, white_color, "En attente de l'autre joueur...", &re2, black_color);
+            printText(global->app.littleFont, global->app.renderer, white_color, "En attente de l'autre joueur...", &re2, black_color);
         }
     }
 }
 
-void turnsreplay(char *p, SDL_Renderer *renderer) {
+void turnsreplay(char *p, Global* global) {
     int colonne = p[0] - '0';
     printf("\n");
-    InsertCoin(renderer, colonne - 1, NULL);
+    InsertCoin(global, colonne - 1);
 }
 
-void createtab(Global *global) {
+void createTab(Global *global) {
 
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < 7; j++) {
@@ -765,7 +762,7 @@ int loadTableau(Global *global) {
             }
             SDL_RenderFillCircle(global, j * 50 + 45, i * 50 + 45, 20);
 
-            checkSecretPions(i, j);
+            checkSecretPions(i, j, global, global->flagSecretYlan, global->flagSecretMathis, global->flagSecretZacharie);
         }
     }
     SDL_Delay(10);
@@ -1284,9 +1281,7 @@ void print_files(Global *global, int num, int maxfiles) {
     SDL_RenderPresent(global->app.renderer);
 }
 
-void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int *ended, char *player1, char *player2,
-                bool fserver, bool fclient,
-                int j, char *path, TTF_Font *lfont) {
+void replayGame(int num, Global *global) {
     struct stat stats;
     DIR *d;
     FILE *f;
@@ -1307,7 +1302,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                     if (f == NULL)
                     {
                         printf("Failed to open the file.\nTried to open : %s\n", filename);
-                        return 1;
+                        return;
                     }
                     printf("File %s opened successfully.\n", dir->d_name);
                     int choice;
@@ -1333,7 +1328,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                     if (SDL_ShowMessageBox(&messageBoxData, &choice) < 0)
                     {
                         SDL_Log("error displaying message box");
-                        return 1;
+                        return;
                     }
                     if (choice == -1)
                     {
@@ -1370,7 +1365,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                     if (SDL_ShowMessageBox(&messageBoxData2, &choice) < 0)
                     {
                         SDL_Log("error displaying message box");
-                        return 1;
+                        return;
                     }
                     if (choice == -1)
                     {
@@ -1384,7 +1379,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                     {
                         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Avancée de jeu manuel", "Avancée de jeu manuel activée.\n Appuyez sur entrée pour faire avancer la partie.", NULL);
                         printf("Press enter to make the game advance.\n");
-                        adv = true;
+                        global->ui.adv = true;
                     }
                     else
                     {
@@ -1395,7 +1390,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                     int lcount = 1;
                     while (fgets(line, sizeof(line), f) != NULL)
                     {
-                        if (ended)
+                        if (global->game.ended)
                         {
                             break;
                         }
@@ -1413,13 +1408,13 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                             char d[] = "-";
                             char *p = strtok(line, d);
                             printf("Player 1: %s\n", p);
-                            printText(font, renderer, red_color, p, &re, black_color);
-                            printText(font, renderer, white_color, "vs", &re2, black_color);
+                            printText(global->app.font, global->app.renderer, red_color, p, &re, black_color);
+                            printText(global->app.font, global->app.renderer, white_color, "vs", &re2, black_color);
                             p = strtok(NULL, d);
                             printf("Player 2: %s\n", p);
-                            printText(font, renderer, yellow_color, p, &re3, black_color);
+                            printText(global->app.font, global->app.renderer, yellow_color, p, &re3, black_color);
                             lcount++;
-                            SDL_RenderPresent(renderer);
+                            SDL_RenderPresent(global->app.renderer);
                             SDL_Delay(3000);
                             continue;
                         }
@@ -1436,8 +1431,8 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                                 if (jorc)
                                 {
                                     printf("fait le Coup %s. \n", p);
-                                    turnsreplay(p);
-                                    if (adv)
+                                    turnsreplay(p, global);
+                                    if (global->ui.adv)
                                     {
                                         printf("Press enter to continue.\n");
                                         getchar(); // TODO à retirer de toute urgence !
@@ -1449,7 +1444,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                                 }
                                 else
                                 {
-                                    printtab(global);
+                                    printTab(global);
                                     loadTableau(global);
                                     printf("Joueur %s ", p);
                                 }
@@ -1457,20 +1452,20 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                             }
                         }
                     }
-                    if (!ended)
+                    if (!global->game.ended)
                     {
                         char *wj = "The game is not finished.";
                         char *wj2 = "There is no winner : the file you have given is not a valid replay.";
-                        printText(littleFont, renderer, white_color, wj, &authors, black_color);
+                        printText(global->app.littleFont, global->app.renderer, white_color, wj, &authors, black_color);
                         SDL_Rect authors2;
                         authors2.x = authors.x;
                         authors2.y = authors.y + 50;
                         authors2.w = 0;
                         authors2.h = 0;
-                        printText(littleFont, renderer, white_color, wj2, &authors2, black_color);
+                        printText(global->app.littleFont, global->app.renderer, white_color, wj2, &authors2, black_color);
                         printf("%s\n", wj);
                         printf("%s\n", wj2);
-                        SDL_RenderPresent(renderer);
+                        SDL_RenderPresent(global->app.renderer);
                     }
                     fclose(f);
                 }
@@ -1478,7 +1473,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
             }
 #else
             struct stat path_stat;
-            stat(path, &path_stat);
+            stat(global->ui.path, &path_stat);
             if (S_ISREG(path_stat.st_mode)) {
                 {
                     if (i == num) {
@@ -1488,7 +1483,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                         f = fopen(filename, "r");
                         if (f == NULL) {
                             printf("Failed to open the file.\nTried to open : %s\n", filename);
-                            return 1;
+                            return;
                         }
                         printf("File %s opened successfully.\n", dir->d_name);
                         int choice;
@@ -1513,7 +1508,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                         printf("2. No\n");
                         if (SDL_ShowMessageBox(&messageBoxData, &choice) < 0) {
                             SDL_Log("error displaying message box");
-                            return 1;
+                            return;
                         }
                         if (choice == -1) {
                             SDL_Log("no selection");
@@ -1545,7 +1540,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                         printf("2. No\n");
                         if (SDL_ShowMessageBox(&messageBoxData2, &choice) < 0) {
                             SDL_Log("error displaying message box");
-                            return 1;
+                            return;
                         }
                         if (choice == -1) {
                             SDL_Log("no selection");
@@ -1557,7 +1552,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                                                      "Avancée de jeu manuel activée.\n Appuyez sur entrée pour faire avancer la partie.",
                                                      NULL);
                             printf("Press enter to make the game advance.\n");
-                            *adv = true;
+                            global->ui.adv = true;
                         } else {
                             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Avancée de jeu manuel",
                                                      "Le jeu va avancer automatiquement.", NULL);
@@ -1566,7 +1561,7 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                         char line[250];
                         int lcount = 1;
                         while (fgets(line, sizeof(line), f) != NULL) {
-                            if (ended) {
+                            if (global->game.ended) {
                                 break;
                             }
                             if (lcount == 1) {
@@ -1582,13 +1577,13 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                                 char d[] = "-";
                                 char *p = strtok(line, d);
                                 printf("Player 1: %s\n", p);
-                                printText(font, renderer, red_color, p, &re, black_color);
-                                printText(font, renderer, white_color, "vs", &re2, black_color);
+                                printText(global->app.font, global->app.renderer, red_color, p, &re, black_color);
+                                printText(global->app.font, global->app.renderer, white_color, "vs", &re2, black_color);
                                 p = strtok(NULL, d);
                                 printf("Player 2: %s\n", p);
-                                printText(font, renderer, yellow_color, p, &re3, black_color);
+                                printText(global->app.font, global->app.renderer, yellow_color, p, &re3, black_color);
                                 lcount++;
-                                SDL_RenderPresent(renderer);
+                                SDL_RenderPresent(global->app.renderer);
                                 SDL_Delay(3000);
                                 continue;
                             } else {
@@ -1601,8 +1596,8 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                                     jorc = !jorc;
                                     if (jorc) {
                                         printf("fait le Coup %s. \n", p);
-                                        turnsreplay(p);
-                                        if (adv) {
+                                        turnsreplay(p, global);
+                                        if (global->ui.adv) {
                                             printf("Press enter to continue.\n");
                                             getchar(); // TODO à retirer de toute urgence !
                                         } else {
@@ -1617,19 +1612,19 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
                                 }
                             }
                         }
-                        if (!ended) {
+                        if (!global->game.ended) {
                             char *wj = "The game is not finished.";
                             char *wj2 = "There is no winner : the file you have given is not a valid replayText.";
-                            printText(lfont, renderer, white_color, wj, &authors, black_color);
+                            printText(global->app.littleFont, global->app.renderer, white_color, wj, &authors, black_color);
                             SDL_Rect authors2;
                             authors2.x = authors.x;
                             authors2.y = authors.y + 50;
                             authors2.w = 0;
                             authors2.h = 0;
-                            printText(lfont, renderer, white_color, wj2, &authors2, black_color);
+                            printText(global->app.littleFont, global->app.renderer, white_color, wj2, &authors2, black_color);
                             printf("%s\n", wj);
                             printf("%s\n", wj2);
-                            SDL_RenderPresent(renderer);
+                            SDL_RenderPresent(global->app.renderer);
                         }
                         fclose(f);
                     }
@@ -2190,7 +2185,7 @@ Global *init_global_state() {
     global->ui.buffer = '\0';
 
     // ----Audio State Initialization---- //
-    global->audio.actmusic = NULL;
+    global->audio.currentMusicMixMusic = NULL;
     global->audio.sound1 = NULL;
     global->audio.sound2 = NULL;
     global->audio.sound3 = NULL;

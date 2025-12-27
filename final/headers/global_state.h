@@ -59,7 +59,7 @@ typedef struct UIState {
 
 } UIState;
 typedef struct AudioState {
-    Mix_Music *actmusic;
+    Mix_Music *currentMusicMixMusic;
 
     Mix_Chunk *sound1;
     Mix_Chunk *sound2;
@@ -134,6 +134,9 @@ typedef struct Global {
     AudioState audio;
     NetworkState net;
     GameState game;
+    bool flagSecretYlan;
+    bool flagSecretMathis;
+    bool flagSecretZacharie;
 } Global;
 
 Global * init_global_state();
