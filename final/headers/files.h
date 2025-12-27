@@ -10,11 +10,11 @@
 #include <sys/stat.h>
 
 void printFileProperties(struct stat stats);
-void print_files(TTF_Font *font, SDL_Renderer *renderer, int num, int maxfiles, int width, int height);
+void print_files(Global* global, int num, int maxfiles);
 bool file_exists(const char *filename);
-int printreplayfiles(int width, int height, TTF_Font *font, SDL_Renderer *renderer);
+int printreplayfiles(Global* global);
 
-int printmusicfiles(TTF_Font *font, SDL_Renderer *renderer, int num, int width, int height);
+int printmusicfiles(Global * global, int num);
 void createConfFile();
 int replacer(int line, char *wrline);
 long int findSize(const char *filename);

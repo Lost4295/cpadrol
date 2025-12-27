@@ -15,6 +15,6 @@ void replayGame(int num, TTF_Font *font, SDL_Renderer *renderer, bool *adv, int 
 
 void turnsreplay(char *p, SDL_Renderer *renderer);
 
-void closereplay(FILE *replayfile);
+void closereplay(Global * global);
 
 #endif //CPADROL_REPLAY_H

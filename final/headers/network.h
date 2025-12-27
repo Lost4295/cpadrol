@@ -15,18 +15,18 @@ const char *get_ip();
 TCPsocket createServer();
 TCPsocket createClient(const char *ip);
 
-void sendMove(TCPsocket socket, int move);
-int receiveMove(TCPsocket socket);
+void sendMove(Global * global, int move);
+int receiveMove(Global * global);
 
-void sendSize(TCPsocket socket, char *player1ps);
-int receiveSize(TCPsocket socket);
+void sendSize(Global* global);
+int receiveSize(Global* global);
 
-void sendPseudo(TCPsocket socket, char *player1ps, int len);
+void sendPseudo(Global* global, int len);
+void receivePseudo(Global* global, int len);
 
-char **listenForBroadcasts();
+char **listenForBroadcasts(int *ccpt, char **ctab);
 void broadcastPlayerInfo(const char *player1ps, const char *ip);
 
-void createReplay(TCPsocket tcpsock, bool flocal, bool fserver, char *player1ps, char *player2ps, FILE *replayfile,
-                  char *filename, int len);
+void createReplay(Global* global, int len);
 
 #endif //CPADROL_NETWORK_H

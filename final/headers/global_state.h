@@ -22,7 +22,7 @@ typedef struct AppContext {
     TTF_Font *font;
     TTF_Font *titleFont;
     TTF_Font *littleFont;
-    TTF_Font *bgfont;
+    TTF_Font *backgroundFont;
 
     int width;
     int height;
@@ -82,7 +82,6 @@ typedef struct NetworkState {
     char *player1ps;
     char *player2ps;
 
-    int sendErrNum;
 
     int isLocal;
     int isServer;
@@ -95,7 +94,7 @@ typedef struct NetworkState {
 typedef struct GameState {
     int tableau[6][7];
 
-    int j;      // joueur actuel
+    int joueur;      // joueur actuel
     int *pj;
 
     int num;
@@ -136,6 +135,20 @@ typedef struct Global {
     NetworkState net;
     GameState game;
 } Global;
+
+Global * init_global_state();
+void free_global_state(Global *global);
+
+int init(Global * global);
+
+
+void get_user_vars(TTF_Font *font, SDL_Renderer *renderer,
+                   char **player1ps, char *path, int *numm, int *fmauto, int *fmute, int *floop,
+                   int *flagSecretYlan, int *flagSecretMathis, int *flagSecretZacharie, SDL_Window *window);
+
+void reprint(SDL_Renderer *renderer, TTF_Font *font, int nup, int nus, int num, int numm, bool flocal, bool fserver,
+             bool fclient, bool fplay, bool fmplay, bool fmreplay, bool fccolor,
+             bool fsettings, bool fmenu, bool fconfig, bool freplay, bool fchmusic, char *inputText, bool ended);
 
 
 #endif //CPADROL_GLOBAL_STATE_H

@@ -7,8 +7,8 @@
 #include <math.h>
 #include <time.h>
 #define SDL_MAIN_HANDLED
-#include "include/SDL2/SDL.h"
-#include "include/SDL2/SDL_net.h"
+#include "SDL2/SDL.h"
+#include "SDL2/SDL_net.h"
 unsigned int PORT = 42069;
 
 #define LIGNES 6
@@ -39,7 +39,7 @@ void checkdiag(int *joueur);
 void checknull();
 TCPsocket createClient(const char *ip);
 
-TCPsocket tcpsock;
+TCPsocket tcpSocket;
 FILE *fp;
 int tab[LIGNES][COLONNES];
 int jactuel = 1;
@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
     printf("Entrez l'adresse IP du serveur : ");
     scanf("%s", &ip);
     printf("\n");
-    tcpsock = createClient(ip);
+    tcpSocket = createClient(ip);
     onConnectdone();
     createtab();
     system("cls");
@@ -80,7 +80,7 @@ int main(int argc, char *argv[])
         {
             printtab();
             printf("En attente du joueur %d...\n", *pjactuel);
-            int rnum = receiveMove(tcpsock);
+            int rnum = receiveMove(tcpSocket);
                 system("cls");
                 verifyadd(rnum, &jactuel);
                 verifywin(rnum, pjactuel);
@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
         {
             int num = turns();
             printf("Envoi en cours...\n");
-            sendMove(tcpsock, num);
+            sendMove(tcpSocket, num);
             verifywin(num, pjactuel);
             *pjactuel = 1;
         }

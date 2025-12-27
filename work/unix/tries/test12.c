@@ -164,6 +164,6 @@ int main(int argc, char **argv)
 
     return 0;
 }
-int convertvalue(int v) {
+int convertValue(int v) {
     return v * 255 / 100;
 }

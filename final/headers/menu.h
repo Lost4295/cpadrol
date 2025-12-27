@@ -12,23 +12,18 @@
 void print_menu_opts(Global* global, int num);
 void print_play_opts(Global* global, int num);
 
-void print_settings_opts(TTF_Font *font, SDL_Renderer *renderer, char **settingsmenu, int num);
+void print_settings_opts(Global *global, int num);
 
-void print_pseudo_maker(TTF_Font *font, SDL_Renderer *renderer, char *texte);
+void print_pseudo_maker(Global *global, char *texte);
 
-int printChooseArrow(SDL_Renderer *renderer, int num);
 
-void
-chooseClientMenu(char **tab, int numberChosen, SDL_Renderer *renderer, TTF_Font *font, int width, int height, int ccpt);
+void chooseClientMenu(char **tab, int num, Global *global, int ccpt);
 
-void
-printClientMenu(char **tab, SDL_Renderer *renderer, TTF_Font *font, int width, int height, const int *ccpt, int *fmenu,
-                int *fchserv);
+void printClientMenu(char **tab, Global *global, const int *ccpt, int *fmenu, int *fchserv);
 
-void print_music_title(TTF_Font *font, SDL_Renderer *renderer, int floop, int fmauto);
-
+void print_music_title(Global* global, int floop, int fmauto);
 void print_ask_auto();
 void print_main_title(Global *global);
-void print_replay_title(SDL_Renderer *renderer, TTF_Font *font);
+void print_replay_title(Global* global);
 
 #endif //CPADROL_MENU_H

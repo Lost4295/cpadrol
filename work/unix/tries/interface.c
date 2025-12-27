@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
         goto Quit;
     }
     window = SDL_CreateWindow("SDL2", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                              640, 480, SDL_WINDOW_SHOWN);
+                              780, 620, SDL_WINDOW_SHOWN);
     if (NULL == window)
     {
         fprintf(stderr, "Erreur SDL_CreateWindow : %s", SDL_GetError());

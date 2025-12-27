@@ -8,8 +8,7 @@
 #include <time.h>
 #include <stdbool.h>
 #define SDL_MAIN_HANDLED
-#include "include/SDL2/SDL.h"
-#include "include/SDL2/SDL_net.h"
+#include "SDL2/SDL.h"
 unsigned int PORT = 42069;
 
 #define LIGNES 6
@@ -42,7 +41,7 @@ int tryconnect(int erreur);
 TCPsocket createServer();
 const char *get_ip();
 
-TCPsocket tcpsock;
+TCPsocket tcpSocket;
 FILE *fp;
 int tab[LIGNES][COLONNES];
 int jactuel = 1;
@@ -68,7 +67,7 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
     intro();
-    tcpsock = createServer();
+    tcpSocket = createServer();
     onConnectdone();
     createtab();
     system("cls");
@@ -79,7 +78,7 @@ int main(int argc, char *argv[])
         {
             int num = turns();
             printf("Envoi en cours...\n");
-            sendMove(tcpsock, num);
+            sendMove(tcpSocket, num);
             verifywin(num, pjactuel);
             *pjactuel = 2;
         }
@@ -87,7 +86,7 @@ int main(int argc, char *argv[])
         {
             printtab();
             printf("En attente du joueur %d...\n", *pjactuel);
-            int rnum = receiveMove(tcpsock);
+            int rnum = receiveMove(tcpSocket);
             system("cls");
             verifyadd(rnum, &jactuel);
             verifywin(rnum, pjactuel);
@@ -441,7 +440,7 @@ TCPsocket createServer()
         }
     }
 
-    SDLNet_TCP_Close(server); // Fermer le serveur après la connexion du client
+    SDLNet_TCP_Close(server); // Fermer le serveur après la connexion du clientText
     return client;
 }
 

@@ -64,4 +64,13 @@ SDL_Color red_color = {255, 0, 0, 255};
 SDL_Color yellow_color = {255, 255, 0, 255};
 SDL_Color white_color = {255, 255, 255, 255};
 
+const SDL_Rect color_rect = {(640 - 500) / 2, 200, 500, 20};
+const SDL_Rect color_rect2 = {(640 - 500) / 2, 350, 500, 20};
+const SDL_Rect color_rect3 = {(640 - 500) / 2, 500, 500, 20};
+const SDL_Rect color_rect4 = {(640 - 500) / 2, 650, 500, 20};
+const SDL_Rect hcolor_rect = {(640 - 500) / 2, 180, 500, 60};
+const SDL_Rect hcolor_rect2 = {(640 - 500) / 2, 330, 500, 60};
+const SDL_Rect hcolor_rect3 = {(640 - 500) / 2, 480, 500, 60};
+const SDL_Rect hcolor_rect4 = {(640 - 500) / 2, 630, 500, 60};
+
 #endif //CPADROL_CONSTS_H
