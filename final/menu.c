@@ -13,10 +13,6 @@
 //  ------------------- VARIABLES GLOBALES ------------------- //
 
 
-int inPlayMenuScreen = 0, inChoosingReplayScreen = 0, inChoosingColorScreen = 0, inSettingsScreen = 0, inBaseMenuScreen = 0, inChoosingServerScreen = 0, inPlayScreen = 0, inConfigurationScreen = 1, inReplayingScreen = 0, inChoosingMusicScreen = 0; // Flags pour dire où on est dans l'app !!!
-
-
-
 // TODO : Implémenter le multijoueur
 // TODO Voir l'envoi du pseudo avec EEEE
 // TODO : Faire les vérifs du fichier de config;
@@ -66,7 +62,7 @@ int main(int argc, char *argv[]) {
         SDL_PollEvent(&event);
         if (event.type == SDL_QUIT) quit = SDL_TRUE;
         else if (event.type == SDL_TEXTINPUT) {
-            if (inConfigurationScreen) {
+            if (global->app.inConfigurationScreen) {
                 append(global->ui.inputText, *event.text.text);
                 renderText = SDL_TRUE;
             }
@@ -80,11 +76,11 @@ int main(int argc, char *argv[]) {
             }
         } else if (event.type == SDL_KEYDOWN) {
             if (event.key.keysym.sym == SDLK_BACKSPACE ||
-                event.key.keysym.sym == SDLK_DELETE && (inConfigurationScreen || global->net.isClient)) {
+                event.key.keysym.sym == SDLK_DELETE && (global->app.inConfigurationScreen || global->net.isClient)) {
                 printf("pop !");
                 pop(global->ui.inputText);
                 renderText = SDL_TRUE;
-            } else if (event.key.keysym.sym == SDLK_h && (!global->net.isClient && !inConfigurationScreen)) {
+            } else if (event.key.keysym.sym == SDLK_h && (!global->net.isClient && !global->app.inConfigurationScreen)) {
                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Help",
                                          "Appuyez sur Echap pour quitter.\nAppuyez sur Entrée pour valider.\nUtilisez les flèches directionnelles pour vous déplacer dans les menus.",
                                          NULL);
@@ -93,33 +89,33 @@ int main(int argc, char *argv[]) {
                     case SDLK_UP:
                     up:
                         printf("sym up\n");
-                        if (inBaseMenuScreen) {
+                        if (global->app.inBaseMenuScreen) {
                             (global->app.indexSelectedForMenu == 0) ? global->app.indexSelectedForMenu = 3
                                                                     : global->app.indexSelectedForMenu--;
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
+                            print_menu_opts(global);
                         }
-                        if (inPlayMenuScreen) {
+                        if (global->app.inPlayMenuScreen) {
                             (global->app.indexSelectedForPlayMenu == 0) ? global->app.indexSelectedForPlayMenu = 4
                                                                         : global->app.indexSelectedForPlayMenu--;
-                            print_play_opts(global, global->app.indexSelectedForPlayMenu);
+                            print_play_opts(global);
                         }
-                        if (inSettingsScreen) {
+                        if (global->app.inSettingsScreen) {
                             (global->app.indexSelectedForSettings == 0) ? global->app.indexSelectedForSettings = 3
                                                                         : global->app.indexSelectedForSettings--;
-                            print_settings_opts(global, global->app.indexSelectedForSettings);
+                            print_settings_opts(global);
                         }
-                        if (inChoosingReplayScreen) {
+                        if (global->app.inChoosingReplayScreen) {
                             (global->app.indexSelectedForReplayFile == 0) ? global->app.indexSelectedForReplayFile =
                                                                                     global->game.maxFiles - 2
                                                                           : global->app.indexSelectedForReplayFile--;
                             print_files(global, global->app.indexSelectedForReplayFile, global->game.maxFiles);
                         }
-                        if (inChoosingMusicScreen) {
+                        if (global->app.inChoosingMusicScreen) {
                             (global->audio.currentMusic == 0) ? global->audio.currentMusic = 5
                                                               : global->audio.currentMusic--;
                             printmusicfiles(global, global->audio.currentMusic);
                         }
-                        if (inChoosingServerScreen) {
+                        if (global->app.inChoosingServerScreen) {
                             (global->app.indexSelectedForChooseClient == 0) ? global->app.indexSelectedForChooseClient =
                                                                                       global->net.clientCount - 1
                                                                             : global->app.indexSelectedForChooseClient--;
@@ -129,32 +125,32 @@ int main(int argc, char *argv[]) {
                     case SDLK_DOWN:
                     down:
                         printf("sym down\n");
-                        if (inBaseMenuScreen) {
+                        if (global->app.inBaseMenuScreen) {
                             (global->app.indexSelectedForMenu == 3) ? global->app.indexSelectedForMenu = 0
                                                                     : global->app.indexSelectedForMenu++;
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
+                            print_menu_opts(global);
                         }
-                        if (inPlayMenuScreen) {
+                        if (global->app.inPlayMenuScreen) {
                             (global->app.indexSelectedForPlayMenu == 4) ? global->app.indexSelectedForPlayMenu = 0
                                                                         : global->app.indexSelectedForPlayMenu++;
-                            print_play_opts(global, global->app.indexSelectedForPlayMenu);
+                            print_play_opts(global);
                         }
-                        if (inSettingsScreen) {
+                        if (global->app.inSettingsScreen) {
                             (global->app.indexSelectedForSettings == 3) ? global->app.indexSelectedForSettings = 0
                                                                         : global->app.indexSelectedForSettings++;
-                            print_settings_opts(global, global->app.indexSelectedForSettings);
+                            print_settings_opts(global);
                         }
-                        if (inChoosingReplayScreen) {
+                        if (global->app.inChoosingReplayScreen) {
                             (global->app.indexSelectedForReplayFile == global->game.maxFiles - 2)
                             ? global->app.indexSelectedForReplayFile = 0 : global->app.indexSelectedForReplayFile++;
                             print_files(global, global->app.indexSelectedForReplayFile, global->game.maxFiles);
                         }
-                        if (inChoosingMusicScreen) {
+                        if (global->app.inChoosingMusicScreen) {
                             (global->audio.currentMusic == 5) ? global->audio.currentMusic = 0
                                                               : global->audio.currentMusic++;
                             printmusicfiles(global, global->audio.currentMusic);
                         }
-                        if (inChoosingServerScreen) {
+                        if (global->app.inChoosingServerScreen) {
                             (global->app.indexSelectedForChooseClient == 5)
                             ? global->app.indexSelectedForChooseClient = 0 : global->app.indexSelectedForChooseClient++;
                             chooseClientMenu(global);
@@ -163,9 +159,9 @@ int main(int argc, char *argv[]) {
                     case SDLK_LEFT:
                     left:
                         printf("sym left\n '%s'\n", global->net.player1ps);
-                        if ((inPlayScreen && global->net.isLocal && !global->game.ended) ||
-                            (inPlayScreen && global->net.isServer && global->game.joueur == 1) ||
-                            (inPlayScreen && global->net.isClient && global->game.joueur == 2)) {
+                        if ((global->app.inPlayScreen && global->net.isLocal && !global->game.ended) ||
+                            (global->app.inPlayScreen && global->net.isServer && global->game.joueur == 1) ||
+                            (global->app.inPlayScreen && global->net.isClient && global->game.joueur == 2)) {
                             (global->app.indexSelectedForSelectColumn == 0)
                             ? global->app.indexSelectedForSelectColumn = 6 : global->app.indexSelectedForSelectColumn--;
                             printf("sym left : global->app.indexSelectedForSelectColumn = %d\n",
@@ -178,9 +174,9 @@ int main(int argc, char *argv[]) {
                     case SDLK_RIGHT:
                     right:
                         printf("sym right\n");
-                        if ((inPlayScreen && global->net.isLocal && !global->game.ended) ||
-                            (inPlayScreen && global->net.isServer && global->game.joueur == 1) ||
-                            (inPlayScreen && global->net.isClient && global->game.joueur == 2)) {
+                        if ((global->app.inPlayScreen && global->net.isLocal && !global->game.ended) ||
+                            (global->app.inPlayScreen && global->net.isServer && global->game.joueur == 1) ||
+                            (global->app.inPlayScreen && global->net.isClient && global->game.joueur == 2)) {
                             (global->app.indexSelectedForSelectColumn == 6)
                             ? global->app.indexSelectedForSelectColumn = 0 : global->app.indexSelectedForSelectColumn++;
                             printf("sym right : global->app.indexSelectedForSelectColumn = %d\n",
@@ -192,56 +188,56 @@ int main(int argc, char *argv[]) {
                         break;
                     case SDLK_ESCAPE:
                     escape:
-                        if (inBaseMenuScreen) {
+                        if (global->app.inBaseMenuScreen) {
                             quit = SDL_TRUE;
-                        } else if (inSettingsScreen) {
-                            inBaseMenuScreen = 1;
-                            inSettingsScreen = 0;
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
-                        } else if (inChoosingReplayScreen) {
-                            inBaseMenuScreen = 1;
-                            inChoosingReplayScreen = 0;
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
-                        } else if (inPlayMenuScreen) {
-                            inBaseMenuScreen = 1;
-                            inPlayMenuScreen = 0;
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
-                        } else if (inPlayScreen && global->net.isLocal) {
-                            inBaseMenuScreen = 1;
-                            inPlayScreen = 0;
+                        } else if (global->app.inSettingsScreen) {
+                            global->app.inBaseMenuScreen = 1;
+                            global->app.inSettingsScreen = 0;
+                            print_menu_opts(global);
+                        } else if (global->app.inChoosingReplayScreen) {
+                            global->app.inBaseMenuScreen = 1;
+                            global->app.inChoosingReplayScreen = 0;
+                            print_menu_opts(global);
+                        } else if (global->app.inPlayMenuScreen) {
+                            global->app.inBaseMenuScreen = 1;
+                            global->app.inPlayMenuScreen = 0;
+                            print_menu_opts(global);
+                        } else if (global->app.inPlayScreen && global->net.isLocal) {
+                            global->app.inBaseMenuScreen = 1;
+                            global->app.inPlayScreen = 0;
                             global->net.isLocal = 0;
                             if (!global->game.ended) {
                                 fclose(global->game.replayFile);
                                 remove(global->ui.filename);
                                 printf("File deleted.\n");
                             }
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
-                        } else if (inConfigurationScreen) {
+                            print_menu_opts(global);
+                        } else if (global->app.inConfigurationScreen) {
                             quit = SDL_TRUE;
-                        } else if (inChoosingMusicScreen) {
-                            inSettingsScreen = 1;
-                            inChoosingMusicScreen = 0;
-                            print_settings_opts(global, global->app.indexSelectedForSettings);
+                        } else if (global->app.inChoosingMusicScreen) {
+                            global->app.inSettingsScreen = 1;
+                            global->app.inChoosingMusicScreen = 0;
+                            print_settings_opts(global);
                         } else if (global->net.isServer) {
-                            inBaseMenuScreen = 1;
+                            global->app.inBaseMenuScreen = 1;
                             global->net.isServer = 0;
                             SDLNet_TCP_Close(global->net.tcpSocket);
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
+                            print_menu_opts(global);
                         } else if (global->net.isClient) {
-                            inBaseMenuScreen = 1;
+                            global->app.inBaseMenuScreen = 1;
                             global->net.isClient = 0;
                             SDLNet_TCP_Close(global->net.tcpSocket);
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
-                        } else if (inReplayingScreen) {
-                            inChoosingReplayScreen = 1;
-                            inReplayingScreen = 0;
+                            print_menu_opts(global);
+                        } else if (global->app.inReplayingScreen) {
+                            global->app.inChoosingReplayScreen = 1;
+                            global->app.inReplayingScreen = 0;
                             SDL_RenderClear(global->app.renderer);
                             print_replay_title(global);
                             global->game.maxFiles = printreplayfiles(global);
                             SDL_RenderPresent(global->app.renderer);
-                        } else if (inChoosingColorScreen) {
-                            inChoosingColorScreen = 0;
-                            inSettingsScreen = 1;
+                        } else if (global->app.inChoosingColorScreen) {
+                            global->app.inChoosingColorScreen = 0;
+                            global->app.inSettingsScreen = 1;
                             char text[20];
                             char text2[20];
                             char text3[20];
@@ -263,54 +259,54 @@ int main(int argc, char *argv[]) {
                             replacer(GREEN, text2);
                             replacer(BLUE, text3);
                             replacer(ALPHA, text4);
-                            print_settings_opts(global, global->app.indexSelectedForSettings);
+                            print_settings_opts(global);
                         } else if (global->game.ended) {
                             global->game.ended = 0;
-                            inPlayScreen = 0;
-                            inBaseMenuScreen = 1;
+                            global->app.inPlayScreen = 0;
+                            global->app.inBaseMenuScreen = 1;
                             global->net.isLocal = 0;
                             global->net.isServer = 0;
                             global->net.isClient = 0;
                             global->app.indexSelectedForSelectColumn = 0;
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
+                            print_menu_opts(global);
                         }
                         break;
                     case SDLK_RETURN:
                     enter:
-                        if (inConfigurationScreen) {
+                        if (global->app.inConfigurationScreen) {
                             char etet[70];
                             strcpy(etet, "Pseudo:");
                             strcat(etet, global->ui.inputText);
                             replacer(PSEUDO, etet);
-                            inBaseMenuScreen = 1;
-                            inConfigurationScreen = 0;
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
+                            global->app.inBaseMenuScreen = 1;
+                            global->app.inConfigurationScreen = 0;
+                            print_menu_opts(global);
 
                             SDL_StopTextInput();
 
-                        } else if (inBaseMenuScreen) {
+                        } else if (global->app.inBaseMenuScreen) {
                             printf("You selected : %s\n",
                                    global->game.menuOpts[global->app.indexSelectedForMenu]); // A enlever
                             switch (global->app.indexSelectedForMenu) {
                                 case 0:
-                                    inBaseMenuScreen = 0;
-                                    inPlayMenuScreen = 1;
-                                    print_play_opts(global, global->app.indexSelectedForPlayMenu);
+                                    global->app.inBaseMenuScreen = 0;
+                                    global->app.inPlayMenuScreen = 1;
+                                    print_play_opts(global);
                                     broadcastPlayerInfo(global->net.player1ps, "255.255.255.255");
                                     break;
                                 case 1:
-                                    inChoosingReplayScreen = 1;
-                                    inBaseMenuScreen = 0;
+                                    global->app.inChoosingReplayScreen = 1;
+                                    global->app.inBaseMenuScreen = 0;
                                     SDL_RenderClear(global->app.renderer);
                                     print_replay_title(global);
                                     global->game.maxFiles = printreplayfiles(global);
                                     SDL_RenderPresent(global->app.renderer);
                                     break;
                                 case 2:
-                                    inBaseMenuScreen = 0;
-                                    inSettingsScreen = 1;
+                                    global->app.inBaseMenuScreen = 0;
+                                    global->app.inSettingsScreen = 1;
                                     global->app.indexSelectedForMenu = 0;
-                                    print_settings_opts(global, global->app.indexSelectedForSettings);
+                                    print_settings_opts(global);
                                     break;
                                 case 3:
                                     quit = SDL_TRUE;
@@ -318,29 +314,29 @@ int main(int argc, char *argv[]) {
                                 default:
                                     break;
                             }
-                        } else if (inSettingsScreen) {
+                        } else if (global->app.inSettingsScreen) {
                             printf("You selected : %s\n",
                                    global->game.settingsOpts[global->app.indexSelectedForSettings]); // A enlever
                             switch (global->app.indexSelectedForSettings) {
                                 case 0:
-                                    inSettingsScreen = 0;
-                                    inChoosingColorScreen = 1;
+                                    global->app.inSettingsScreen = 0;
+                                    global->app.inChoosingColorScreen = 1;
                                     print_bg(global);
                                     print_color(global);
                                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Changement de Couleur",
                                                              "Appuyez sur Echap pour quitter.", NULL);
                                     break;
                                 case 1:
-                                    inSettingsScreen = 0;
-                                    inConfigurationScreen = 1;
+                                    global->app.inSettingsScreen = 0;
+                                    global->app.inConfigurationScreen = 1;
 
                                     SDL_StartTextInput();
 
                                     print_pseudo_maker(global, " ");
                                     break;
                                 case 2:
-                                    inSettingsScreen = 0;
-                                    inChoosingMusicScreen = 1;
+                                    global->app.inSettingsScreen = 0;
+                                    global->app.inChoosingMusicScreen = 1;
                                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Changement de Musique",
                                                              "Appuyez sur Echap pour quitter.\nAppuyez sur A pour jouer la musique actuelle.\nAppuyez sur L pour jouer la musique en boucle.\nAppuyez sur + pour augmenter le volume.\nAppuyez sur - pour diminuer le volume.\nAppuyez sur M pour couper la musique.\nAppuyez sur P pour mettre en pause la musique.",
                                                              NULL);
@@ -352,20 +348,20 @@ int main(int argc, char *argv[]) {
                                     printmusicfiles(global, global->audio.currentMusic);
                                     break;
                                 case 3:
-                                    inBaseMenuScreen = 1;
-                                    inSettingsScreen = 0;
+                                    global->app.inBaseMenuScreen = 1;
+                                    global->app.inSettingsScreen = 0;
                                     global->app.indexSelectedForSettings = 0;
-                                    print_menu_opts(global, global->app.indexSelectedForMenu);
+                                    print_menu_opts(global);
                                     break;
                                 default:
                                     break;
                             }
-                        } else if (inPlayMenuScreen) {
+                        } else if (global->app.inPlayMenuScreen) {
                             printf("You selected : %s\n",
                                    global->game.playOpts[global->app.indexSelectedForPlayMenu]); // A enlever
                             switch (global->app.indexSelectedForPlayMenu) {
                                 case 0:
-                                    inPlayMenuScreen = 0;
+                                    global->app.inPlayMenuScreen = 0;
                                     global->net.isServer = 1;
                                     print_bg(global);
                                     printText(global->app.font, global->app.renderer, white_color, "Votre IP est :",
@@ -379,7 +375,7 @@ int main(int argc, char *argv[]) {
                                               "Donnez cette adresse IP à votre adversaire !", &rectt, black_color);
                                     SDL_RenderPresent(global->app.renderer);
                                     global->net.tcpSocket = createServer();
-                                    inPlayScreen = 1;
+                                    global->app.inPlayScreen = 1;
                                     SDL_RenderClear(global->app.renderer);
                                     createTab(global);
                                     createReplay(global);
@@ -390,7 +386,7 @@ int main(int argc, char *argv[]) {
 
                                     SDL_StartTextInput();
 
-                                    inPlayMenuScreen = 0;
+                                    global->app.inPlayMenuScreen = 0;
                                     global->net.isClient = 1;
                                     print_ip_renderer(global, " ");
                                     break;
@@ -401,33 +397,33 @@ int main(int argc, char *argv[]) {
                                     SDL_RenderPresent(global->app.renderer);
                                     SDL_Delay(500);
                                     loadSounds(global);
-                                    inPlayMenuScreen = 0;
+                                    global->app.inPlayMenuScreen = 0;
                                     global->app.indexSelectedForPlayMenu = 0;
-                                    inPlayScreen = 1;
+                                    global->app.inPlayScreen = 1;
                                     global->net.isLocal = 1;
                                     createReplay(global);
                                     createTableau(global);
                                     print_turn(global);
                                     break;
                                 case 3:
-                                    inPlayMenuScreen = 0;
-                                    inChoosingServerScreen = 1;
+                                    global->app.inPlayMenuScreen = 0;
+                                    global->app.inChoosingServerScreen = 1;
                                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Recherche de serveurs",
                                                              "La fonction avait pour but d'effectuer une recherche asynchrone de joueurs. Une fois les joueurs trouvés, elle affichait une liste de ces mêmes joueurs.\n Il fallait ensuite choisir la personne avec qui l'on voulait jouer, pour que celle-ci ne reçoive une notification de demande de connexion, qu'elle devait accepter, ou non, si elle voulait jouer.\n Cette fonction n'est pas réalisable en C, mais on a commencé à la réaliser.",
                                                              NULL);
-                                    char **tab = listenForBroadcasts(global);
-                                    printClientMenu(tab, global);
+                                    listenForBroadcasts(global);
+                                    printClientMenu(global);
                                     break;
                                 case 4:
-                                    inBaseMenuScreen = 1;
-                                    inPlayMenuScreen = 0;
+                                    global->app.inBaseMenuScreen = 1;
+                                    global->app.inPlayMenuScreen = 0;
                                     global->app.indexSelectedForPlayMenu = 0;
-                                    print_menu_opts(global, global->app.indexSelectedForMenu);
+                                    print_menu_opts(global);
                                     break;
                                 default:
                                     break;
                             }
-                        } else if (inPlayScreen && global->net.isLocal && !global->game.ended) {
+                        } else if (global->app.inPlayScreen && global->net.isLocal && !global->game.ended) {
                             SDL_RenderClear(global->app.renderer);
                             loadTableau(global);
                             SDL_Delay(50);
@@ -435,30 +431,30 @@ int main(int argc, char *argv[]) {
                             SDL_RenderPresent(global->app.renderer);
                         } else if (global->game.ended) {
                             global->game.ended = 0;
-                            inPlayScreen = 0;
-                            inBaseMenuScreen = 1;
+                            global->app.inPlayScreen = 0;
+                            global->app.inBaseMenuScreen = 1;
                             global->net.isLocal = 0;
                             global->app.indexSelectedForSelectColumn = 0;
                             global->game.joueur = 1;
                             closereplay(global);
                             createTab(global);
-                            print_menu_opts(global, global->app.indexSelectedForMenu);
-                        } else if (inChoosingReplayScreen) {
+                            print_menu_opts(global);
+                        } else if (global->app.inChoosingReplayScreen) {
                             replayGame(global);
                             createTab(global);
-                            inChoosingReplayScreen = 0;
-                            inBaseMenuScreen = 1;
-                        } else if (inChoosingMusicScreen) {
+                            global->app.inChoosingReplayScreen = 0;
+                            global->app.inBaseMenuScreen = 1;
+                        } else if (global->app.inChoosingMusicScreen) {
                             launchMusic(global);
                             if (global->audio.autoMode) {
                                 replacer(LOOP, "All:1");
                             } else {
                                 replacer(LOOP, "All:0");
                             }
-                            inChoosingMusicScreen = 0;
-                            inSettingsScreen = 1;
-                            print_settings_opts(global, global->app.indexSelectedForSettings);
-                        } else if (global->net.isClient && !inPlayScreen) {
+                            global->app.inChoosingMusicScreen = 0;
+                            global->app.inSettingsScreen = 1;
+                            print_settings_opts(global);
+                        } else if (global->net.isClient && !global->app.inPlayScreen) {
                             printf("Trying to connect to server...\n");
 
                             SDL_StopTextInput();
@@ -466,14 +462,14 @@ int main(int argc, char *argv[]) {
                             char *ip = global->ui.inputText;
                             printf("IP : %s\n", ip);
                             global->net.tcpSocket = createClient(ip);
-                            inPlayScreen = 1;
+                            global->app.inPlayScreen = 1;
                             SDL_RenderClear(global->app.renderer);
                             createTab(global);
                             createReplay(global);
                             createTableau(global);
                             loadTableau(global);
                             print_turn(global);
-                        } else if (global->net.isClient && inPlayScreen && !global->game.ended &&
+                        } else if (global->net.isClient && global->app.inPlayScreen && !global->game.ended &&
                                    global->game.joueur == 2) // clientText turn -> serveur
                         {
                             SDL_RenderClear(global->app.renderer);
@@ -482,7 +478,7 @@ int main(int argc, char *argv[]) {
                             sendMove(global, global->app.indexSelectedForSelectColumn);
                             InsertCoin(global, global->app.indexSelectedForSelectColumn);
                             SDL_RenderPresent(global->app.renderer);
-                        } else if (global->net.isServer && inPlayScreen && !global->game.ended &&
+                        } else if (global->net.isServer && global->app.inPlayScreen && !global->game.ended &&
                                    global->game.joueur == 1) {
                             SDL_RenderClear(global->app.renderer);
                             loadTableau(global);
@@ -492,14 +488,14 @@ int main(int argc, char *argv[]) {
                             SDL_RenderPresent(global->app.renderer);
                         } else if (global->ui.adv && global->ui.needEnter) {
                             global->ui.needEnter = false;
-                        } else if (inChoosingServerScreen) {
+                        } else if (global->app.inChoosingServerScreen) {
                             printf("You selected : %s\n",
                                    global->net.clientList[global->app.indexSelectedForChooseClient]); // A enlever
                             char *ip = global->net.clientList[global->app.indexSelectedForChooseClient];
                             printf("IP : %s\n", ip);
                             global->net.tcpSocket = createClient(ip);
-                            inPlayScreen = 1;
-                            inChoosingServerScreen = 0;
+                            global->app.inPlayScreen = 1;
+                            global->app.inChoosingServerScreen = 0;
                             SDL_RenderClear(global->app.renderer);
                             createTab(global);
                             createReplay(global);
@@ -541,7 +537,7 @@ int main(int argc, char *argv[]) {
                     case SDLK_a:
 // loopText through music
                         printf("aaaaa\n");
-                        if (inChoosingMusicScreen) {
+                        if (global->app.inChoosingMusicScreen) {
                             printmusicfiles(global, global->audio.currentMusic);
                             global->audio.loop = 0;
                             global->audio.autoMode = 1;
@@ -553,7 +549,7 @@ int main(int argc, char *argv[]) {
                     case SDLK_l:
                         printf("lllll\n");
 // auto playText music
-                        if (inChoosingMusicScreen) {
+                        if (global->app.inChoosingMusicScreen) {
                             printmusicfiles(global, global->audio.currentMusic);
                             Mix_PlayMusic(global->audio.currentMusicMixMusic, -1);
                             global->audio.autoMode = 0;
@@ -595,11 +591,11 @@ int main(int argc, char *argv[]) {
             }
             if (resized) {
                 resized = SDL_FALSE;
-                reprint(global->app.renderer);
+                reprint(global);
             }
         } else if (event.type == SDL_MOUSEMOTION) {
             const SDL_Point pt = {event.motion.x, event.motion.y};
-            if (inChoosingColorScreen) {
+            if (global->app.inChoosingColorScreen) {
                 if (SDL_PointInRect(&pt, &hcolor_rect) && (event.motion.state & SDL_BUTTON_LMASK)) {
                     const float fx = (float) (pt.x - color_rect.x);
                     global->ui.color_slider_value = (fx / ((float) color_rect.w)); // a value between 0.0f and 1.0f
@@ -667,7 +663,7 @@ int main(int argc, char *argv[]) {
 // Text is not empty
             if (strlen(global->ui.inputText) > 0) {
 // Render new text
-                if (inConfigurationScreen) {
+                if (global->app.inConfigurationScreen) {
                     setWindowColor(global->app.renderer, black_color);
                     print_pseudo_maker(global, global->ui.inputText);
                 }
@@ -681,7 +677,7 @@ int main(int argc, char *argv[]) {
             else {
                 printf("Empty text\n");
 // Render space texture
-                if (inConfigurationScreen) {
+                if (global->app.inConfigurationScreen) {
                     setWindowColor(global->app.renderer, black_color);
                     print_pseudo_maker(global, " ");
                 }
@@ -691,25 +687,24 @@ int main(int argc, char *argv[]) {
                 }
             }
         }
-        if (inPlayScreen && !global->game.ended && (global->net.isClient || global->net.isServer)) {
+        if (global->app.inPlayScreen && !global->game.ended && (global->net.isClient || global->net.isServer)) {
             print_turn(global);
             if (global->net.isClient && global->game.joueur == 1) {
                 int ec = receiveMove(global);
                 SDL_RenderClear(global->app.renderer);
                 printTab(global);
                 loadTableau(global);
-                InsertCoin(global);
+                InsertCoin(global, ec);
                 SDL_RenderPresent(global->app.renderer);
             } else if (global->net.isServer && global->game.joueur == 2) {
                 int ec = receiveMove(global);
                 SDL_RenderClear(global->app.renderer);
                 printTab(global);
                 loadTableau(global);
-                InsertCoin(global);
+                InsertCoin(global, ec);
                 SDL_RenderPresent(global->app.renderer);
             }
         }
-
         if (controller) {
             float x = (float) SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTX) / (float) INT16_MAX;
             float y = (float) SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTY) / (float) INT16_MAX;
@@ -798,8 +793,8 @@ int check_for_config(Global *global) {
     DIR *test2 = opendir("music");
     long int res = findSize("config.txt");
     if (file_exists("config.txt") && test && res > 15 && test2) {
-        inConfigurationScreen = 0;
-        inBaseMenuScreen = 1;
+        global->app.inConfigurationScreen = 0;
+        global->app.inBaseMenuScreen = 1;
         closedir(test);
         print_menu_opts(global);
         get_user_vars(global);
@@ -834,8 +829,8 @@ int check_for_config(Global *global) {
             return -1;
         }
     }
-    inConfigurationScreen = 1;
-    inBaseMenuScreen = 0;
+    global->app.inConfigurationScreen = 1;
+    global->app.inBaseMenuScreen = 0;
 #ifdef __unix__
     int createDirectory = mkdir("replays", 777);
 #else

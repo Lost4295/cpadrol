@@ -205,7 +205,7 @@ void print_main_title(Global *global) {
     SDL_RenderPresent(global->app.renderer);
 }
 
-void print_menu_opts(Global *global, int num) {
+void print_menu_opts(Global *global) {
     print_bg(global);
     printText(global->app.titleFont, global->app.renderer, black_color, "Puissance 4", &title, white_color);
 
@@ -228,7 +228,7 @@ void print_menu_opts(Global *global, int num) {
     rects[3].h = 100;
 
     for (int i = 0; i <= 3; i++) {
-        if (num == i) {
+        if (global->app.indexSelectedForMenu == i) {
             printText(global->app.font, global->app.renderer, yellow_color, global->game.menuOpts[i], &rects[i],
                       black_color);
         } else {
@@ -239,7 +239,7 @@ void print_menu_opts(Global *global, int num) {
     SDL_RenderPresent(global->app.renderer);
 }
 
-void print_play_opts(Global *global, int num) {
+void print_play_opts(Global *global) {
     print_bg(global);
     SDL_Rect rects[5];
     rects[0].x = 50;
@@ -264,7 +264,7 @@ void print_play_opts(Global *global, int num) {
     rects[4].h = 100;
 
     for (int i = 0; i <= 4; i++) {
-        if (num == i) {
+        if (global->app.indexSelectedForPlayMenu == i) {
             printText(global->app.font, global->app.renderer, yellow_color, global->game.playOpts[i], &rects[i],
                       black_color);
         } else {
@@ -275,7 +275,7 @@ void print_play_opts(Global *global, int num) {
     SDL_RenderPresent(global->app.renderer);
 }
 
-void print_settings_opts(Global *global, int num) {
+void print_settings_opts(Global *global) {
     SDL_RenderClear(global->app.renderer);
     SDL_Surface *image = IMG_Load("images/p.jpg");
     SDL_Texture *img_texture = NULL;
@@ -303,7 +303,7 @@ void print_settings_opts(Global *global, int num) {
     rects[3].h = 100;
 
     for (int i = 0; i < 4; i++) {
-        if (num == i) {
+        if (global->app.indexSelectedForSettings == i) {
             printText(global->app.font, global->app.renderer, yellow_color, global->game.settingsOpts[i], &rects[i],
                       black_color);
         } else {
@@ -586,7 +586,7 @@ int InsertCoin(Global *global, int selectedColumn) {
         if (!global->audio.mute) {
             Mix_PlayChannel(-1, global->audio.error, 0);
         }
-        return;
+        return -1;
     }
     int i;
     for (i = 5; i >= 0; i--) {
@@ -607,6 +607,7 @@ int InsertCoin(Global *global, int selectedColumn) {
     verifyWin(global);
     (*global->game.pj == 1) ? (*global->game.pj = 2) : (*global->game.pj = 1);
     print_turn(global);
+    return 0;
 }
 
 void checkSecretPions(int i, int j, Global *global) {
@@ -661,7 +662,7 @@ void checkSecretPions(int i, int j, Global *global) {
     }
 }
 
-void print_turn(Global *global,int nuc) {
+void print_turn(Global *global) {
     if (!global->game.ended) {
         SDL_Rect re;
         re.x = 400;
@@ -676,7 +677,7 @@ void print_turn(Global *global,int nuc) {
         strcat(turn, n);
         strcat(turn, a);
         printText(global->app.littleFont, global->app.renderer, white_color, turn, &re, black_color);
-        printChooseArrow(global, nuc);
+        printChooseArrow(global, global->app.indexSelectedForSelectColumn);
         SDL_Rect re2;
         re.x = 400;
         re.y = 70;
@@ -1162,7 +1163,7 @@ int printmusicfiles(Global *global, int num) {
     return cpt;
 }
 
-void print_music_title(Global *global, int floop, int fmauto) {
+void print_music_title(Global *global) {
     SDL_Rect rects;
     rects.x = 0;
     rects.y = 20;
@@ -1179,12 +1180,12 @@ void print_music_title(Global *global, int floop, int fmauto) {
     rect2.y = 200;
     rect2.w = 100;
     rect2.h = 100;
-    if (floop) {
+    if (global->audio.loop) {
         printText(global->app.font, global->app.renderer, yellow_color, loopText, &rect, black_color);
     } else {
         printText(global->app.font, global->app.renderer, white_color, loopText, &rect, black_color);
     }
-    if (fmauto) {
+    if (global->audio.autoMode) {
         printText(global->app.font, global->app.renderer, yellow_color, autooText, &rect2, black_color);
     } else {
         printText(global->app.font, global->app.renderer, white_color, autooText, &rect2, black_color);
@@ -1802,7 +1803,7 @@ void receivePseudo(Global *global, int len) {
     SDLNet_TCP_Recv(global->net.tcpSocket, global->net.player2ps, len);
 }
 
-void createReplay(Global *global, int len) {
+void createReplay(Global *global) {
     printf("Writing file\n");
     if (!global->net.isLocal) {
         printf("so : %s\n", global->net.player1ps);
@@ -1880,30 +1881,29 @@ Mix_Chunk *chooseRandSound(Global *global) {
     }
 }
 
-void reprint(Global *global, int nup, int nus, int num,  bool fplay, bool fmplay, bool fmreplay, bool fccolor,
-             bool fsettings, bool fmenu, bool fconfig, bool freplay, bool fchmusic) {
-    if (global->net.isLocal || global->net.isServer || global->net.isClient || fplay) {
+void reprint(Global *global) {
+    if (global->net.isLocal || global->net.isServer || global->net.isClient || global->app.inPlayScreen) {
         loadTableau(global);
         print_turn(global);
-    } else if (fmplay) {
-        print_play_opts(global, nup);
-    } else if (fmreplay) {
+    } else if (global->app.inPlayMenuScreen) {
+        print_play_opts(global);
+    } else if (global->app.inChoosingReplayScreen) {
         print_replay_title(global);
         printreplayfiles(global);
-    } else if (fccolor) {
+    } else if (global->app.inChoosingColorScreen) {
         print_color(global);
-    } else if (fsettings) {
-        print_settings_opts(global, nus);
-    } else if (fmenu) {
-        print_menu_opts(global, num);
-    } else if (fconfig) {
+    } else if (global->app.inSettingsScreen) {
+        print_settings_opts(global);
+    } else if (global->app.inBaseMenuScreen) {
+        print_menu_opts(global);
+    } else if (global->app.inConfigurationScreen) {
         if (strlen(global->ui.inputText) > 0) {
             print_pseudo_maker(global, global->ui.inputText);
         } else {
             print_pseudo_maker(global, " ");
         }
-    } else if (freplay) {
-    } else if (fchmusic) {
+    } else if (global->app.inReplayingScreen) {
+    } else if (global->app.inChoosingMusicScreen) {
         print_music_title(global);
         printmusicfiles(global, global->audio.currentMusic);
     } else if (global->game.ended) {
@@ -1975,7 +1975,7 @@ int receiveMove(Global *global) {
     return SDLNet_Read32(&netCol);
 }
 
-char **listenForBroadcasts( Global * global) {
+void listenForBroadcasts(Global * global) {
     UDPsocket udpSocket;
     UDPpacket *packet;
 
@@ -2005,7 +2005,6 @@ char **listenForBroadcasts( Global * global) {
 
     SDLNet_FreePacket(packet);
     SDLNet_UDP_Close(udpSocket);
-    return global->net.clientList;
 }
 
 void broadcastPlayerInfo(const char *playerName, const char *broadcastIP) {
@@ -2037,13 +2036,13 @@ void broadcastPlayerInfo(const char *playerName, const char *broadcastIP) {
     SDLNet_UDP_Close(udpSocket);
 }
 
-void printClientMenu(char **tab, Global *global, int *fmenu, int *fchserv) {
+void printClientMenu(Global *global) {
     if (global->net.clientCount == 0) {
         printf("Aucun serveur trouvé.\n");
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Aucun serveur trouvé", "Aucun serveur trouvé.", NULL);
-        *fmenu = 1;
-        *fchserv = 0;
-        reprint(global->app.renderer);
+        global->app.inBaseMenuScreen = 1;
+        global->app.inChoosingServerScreen= 0;
+        reprint(global);
     } else {
         SDL_RenderClear(global->app.renderer);
         SDL_Surface *image = IMG_Load("images/p.jpg");
@@ -2061,12 +2060,12 @@ void printClientMenu(char **tab, Global *global, int *fmenu, int *fchserv) {
             rects[j].w = 100;
         }
         for (int i = 0; i < global->net.clientCount; i++) {
-            printText(global->app.font, global->app.renderer, white_color, tab[i], &rects[i], black_color);
+            printText(global->app.font, global->app.renderer, white_color, global->net.clientList[i], &rects[i], black_color);
         }
         SDL_RenderPresent(global->app.renderer);
         printf("Serveurs trouvés :\n");
         for (int i = 0; i < global->net.clientCount; i++) {
-            printf("%d. %s\n", i, tab[i]);
+            printf("%d. %s\n", i, global->net.clientList[i]);
         }
     }
 }

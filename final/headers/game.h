@@ -35,6 +35,6 @@ void checkDiagonals(Global *global);
 
 void endgame(int joueurGagnant, int result, Global *global);
 
-void print_turn(Global *global, int nuc);
+void print_turn(Global *global);
 
 #endif //CPADROL_GAME_H

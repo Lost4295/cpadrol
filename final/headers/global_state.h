@@ -33,6 +33,18 @@ typedef struct AppContext {
     int indexSelectedForSelectColumn;
     int indexSelectedForChooseClient;
     int indexSelectedForReplayFile;
+
+    int inPlayMenuScreen;
+    int inChoosingReplayScreen;
+    int inChoosingColorScreen;
+    int inSettingsScreen;
+    int inBaseMenuScreen;
+    int inChoosingServerScreen;
+    int inPlayScreen;
+    int inConfigurationScreen;
+    int inReplayingScreen;
+    int inChoosingMusicScreen; // Flags pour dire où on est dans l'app !!!
+
 } AppContext;
 typedef struct UIState {
     // Rectangles immobiles
@@ -149,9 +161,6 @@ int init(Global * global);
 
 void get_user_vars(Global* global);
 
-void reprint(SDL_Renderer *renderer, TTF_Font *font, int nup, int nus, int num, int currentMusic, bool flocal, bool fserver,
-             bool fclient, bool fplay, bool fmplay, bool fmreplay, bool fccolor,
-             bool fsettings, bool fmenu, bool fconfig, bool freplay, bool fchmusic, char *inputText, bool ended);
-
+void reprint(Global *global);
 
 #endif //CPADROL_GLOBAL_STATE_H
