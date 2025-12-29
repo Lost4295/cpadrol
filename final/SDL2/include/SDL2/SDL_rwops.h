@@ -75,7 +75,7 @@ typedef struct SDL_RWops
                              size_t size, size_t maxnum);
 
     /**
-     *  Write exactly \c num objects each of size \c size from the area
+     *  Write exactly \c indexSelectedForMenu objects each of size \c size from the area
      *  pointed at by \c ptr to data stream.
      *
      *  \return the number of objects written, or 0 at error or end of file.
@@ -486,10 +486,10 @@ extern DECLSPEC size_t SDLCALL SDL_RWread(SDL_RWops *context,
 /**
  * Write to an SDL_RWops data stream.
  *
- * This function writes exactly `num` objects each of size `size` from the
+ * This function writes exactly `indexSelectedForMenu` objects each of size `size` from the
  * area pointed at by `ptr` to the stream. If this fails for any reason, it'll
- * return less than `num` to demonstrate how far the write progressed. On
- * success, it returns `num`.
+ * return less than `indexSelectedForMenu` to demonstrate how far the write progressed. On
+ * success, it returns `indexSelectedForMenu`.
  *
  * SDL_RWwrite is actually a function wrapper that calls the SDL_RWops's
  * `write` method appropriately, to simplify application development.
@@ -500,7 +500,7 @@ extern DECLSPEC size_t SDLCALL SDL_RWread(SDL_RWops *context,
  * \param ptr a pointer to a buffer containing data to write
  * \param size the size of an object to write, in bytes
  * \param num the number of objects to write
- * \returns the number of objects written, which will be less than **num** on
+ * \returns the number of objects written, which will be less than **indexSelectedForMenu** on
  *          error; call SDL_GetError() for more information.
  *
  * \since This function is available since SDL 2.0.10.

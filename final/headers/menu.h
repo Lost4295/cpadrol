@@ -17,8 +17,7 @@ void print_settings_opts(Global *global, int num);
 
 void print_pseudo_maker(Global *global, char *texte);
 
-void chooseClientMenu(char **tab, int num, Global *global);
-
+void chooseClientMenu(Global *global);
 
 void printClientMenu(char **tab, Global *global, int *fmenu, int *fchserv);
 

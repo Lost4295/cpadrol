@@ -606,7 +606,7 @@ int InsertCoin(Global *global, int selectedColumn) {
     }
     verifyWin(global);
     (*global->game.pj == 1) ? (*global->game.pj = 2) : (*global->game.pj = 1);
-    print_turn(global,);
+    print_turn(global);
 }
 
 void checkSecretPions(int i, int j, Global *global) {
@@ -1118,7 +1118,7 @@ int printmusicfiles(Global *global, int num) {
                     strcpy(textmus, "Musique ");
                     strcat(textmus, &numt);
                     textmus[9] = '\0';
-                    if (i == num)
+                    if (i == indexSelectedForMenu)
                     {
                         printText(font, renderer, yellow_color, textmus, &rects[i], black_color);
                         printf(" actual : %d = %s\n", i, dir->d_name);
@@ -1245,7 +1245,7 @@ void print_files(Global *global, int num, int maxfiles) {
 #ifdef _DIRENT_HAVE_D_TYPE
             if (dir->d_type == DT_REG)
             {
-                if (i == num)
+                if (i == indexSelectedForMenu)
                 {
                     printText(global->app.font, global->app.renderer, yellow_color, dir->d_name, &rects[i], black_color);
                     printf(" actual : %d = %s\n", i, dir->d_name);
@@ -1292,7 +1292,7 @@ void replayGame(Global *global) {
 #ifdef _DIRENT_HAVE_D_TYPE
             if (dir->d_type == DT_REG)
             {
-                if (i == global->game.indexOfReplayFile)
+                if (i == global->game.indexSelectedForReplayFile)
                 {
                     char filename[100];
                     strcpy(filename, "replays/");
@@ -1475,7 +1475,7 @@ void replayGame(Global *global) {
             stat(global->ui.path, &path_stat);
             if (S_ISREG(path_stat.st_mode)) {
                 {
-                    if (i == global->game.indexOfReplayFile) {
+                    if (i == global->app.indexSelectedForReplayFile) {
                         char filename[100];
                         strcpy(filename, "replays/");
                         strcat(filename, dir->d_name);
@@ -2071,7 +2071,7 @@ void printClientMenu(char **tab, Global *global, int *fmenu, int *fchserv) {
     }
 }
 
-void chooseClientMenu(char **tab, int num, Global *global) {
+void chooseClientMenu(Global *global) {
     SDL_RenderClear(global->app.renderer);
     SDL_Surface *image = IMG_Load("images/p.jpg");
     SDL_Texture *img_texture = NULL;
@@ -2088,10 +2088,10 @@ void chooseClientMenu(char **tab, int num, Global *global) {
         rects[j].w = 100;
     }
     for (int i = 0; i < global->net.clientCount; i++) {
-        if (i == num) {
-            printText(global->app.font, global->app.renderer, yellow_color, tab[i], &rects[i], black_color);
+        if (i == global->app.indexSelectedForChooseClient) {
+            printText(global->app.font, global->app.renderer, yellow_color, global->net.clientList[i], &rects[i], black_color);
         } else {
-            printText(global->app.font, global->app.renderer, white_color, tab[i], &rects[i], black_color);
+            printText(global->app.font, global->app.renderer, white_color, global->net.clientList[i], &rects[i], black_color);
         }
     }
 }

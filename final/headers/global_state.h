@@ -26,6 +26,13 @@ typedef struct AppContext {
 
     int width;
     int height;
+
+    int indexSelectedForMenu;
+    int indexSelectedForSettings;
+    int indexSelectedForPlayMenu;
+    int indexSelectedForSelectColumn;
+    int indexSelectedForChooseClient;
+    int indexSelectedForReplayFile;
 } AppContext;
 typedef struct UIState {
     // Rectangles immobiles
@@ -97,11 +104,7 @@ typedef struct GameState {
     int joueur;      // joueur actuel
     int *pj;
 
-    int num;
-    int nus;
-    int nup;
-    int nuc;
-    int indexOfReplayFile;
+
 
     int ended;
     int secret;
