@@ -247,13 +247,13 @@ int main(int argc, char *argv[]) {
                             strcpy(text3, "Blue:");
                             strcpy(text4, "Alpha:");
                             char num[4];
-                            sprintf(num, "%d", colorR);
+                            sprintf(num, "%d", global->consts.colorR);
                             strcat(text, num);
-                            sprintf(num, "%d", colorG);
+                            sprintf(num, "%d", global->consts.colorG);
                             strcat(text2, num);
-                            sprintf(num, "%d", colorB);
+                            sprintf(num, "%d", global->consts.colorB);
                             strcat(text3, num);
-                            sprintf(num, "%d", colorA);
+                            sprintf(num, "%d", global->consts.colorA);
                             strcat(text4, num);
                             replacer(RED, text);
                             replacer(GREEN, text2);
@@ -364,17 +364,17 @@ int main(int argc, char *argv[]) {
                                     global->app.inPlayMenuScreen = 0;
                                     global->net.isServer = 1;
                                     print_bg(global);
-                                    printText(global->app.font, global->app.renderer, white_color, "Votre IP est :",
-                                              &rect, black_color);
-                                    printText(global->app.font, global->app.renderer, white_color,
+                                    printText(global->app.font, global->app.renderer, global->consts.white_color, "Votre IP est :",
+                                              &global->consts.rect, global->consts.black_color);
+                                    printText(global->app.font, global->app.renderer, global->consts.white_color,
 
                                               get_ip(),
 
-                                              &recte, black_color);
-                                    printText(global->app.font, global->app.renderer, white_color,
-                                              "Donnez cette adresse IP à votre adversaire !", &rectt, black_color);
+                                              &global->consts.recte, global->consts.black_color);
+                                    printText(global->app.font, global->app.renderer, global->consts.white_color,
+                                              "Donnez cette adresse IP à votre adversaire !", &global->consts.rectt, global->consts.black_color);
                                     SDL_RenderPresent(global->app.renderer);
-                                    global->net.tcpSocket = createServer();
+                                    global->net.tcpSocket = createServer(global);
                                     global->app.inPlayScreen = 1;
                                     SDL_RenderClear(global->app.renderer);
                                     createTab(global);
@@ -461,7 +461,7 @@ int main(int argc, char *argv[]) {
 
                             char *ip = global->ui.inputText;
                             printf("IP : %s\n", ip);
-                            global->net.tcpSocket = createClient(ip);
+                            global->net.tcpSocket = createClient(ip, global);
                             global->app.inPlayScreen = 1;
                             SDL_RenderClear(global->app.renderer);
                             createTab(global);
@@ -493,7 +493,7 @@ int main(int argc, char *argv[]) {
                                    global->net.clientList[global->app.indexSelectedForChooseClient]); // A enlever
                             char *ip = global->net.clientList[global->app.indexSelectedForChooseClient];
                             printf("IP : %s\n", ip);
-                            global->net.tcpSocket = createClient(ip);
+                            global->net.tcpSocket = createClient(ip, global);
                             global->app.inPlayScreen = 1;
                             global->app.inChoosingServerScreen = 0;
                             SDL_RenderClear(global->app.renderer);
@@ -596,42 +596,42 @@ int main(int argc, char *argv[]) {
         } else if (event.type == SDL_MOUSEMOTION) {
             const SDL_Point pt = {event.motion.x, event.motion.y};
             if (global->app.inChoosingColorScreen) {
-                if (SDL_PointInRect(&pt, &hcolor_rect) && (event.motion.state & SDL_BUTTON_LMASK)) {
-                    const float fx = (float) (pt.x - color_rect.x);
-                    global->ui.color_slider_value = (fx / ((float) color_rect.w)); // a value between 0.0f and 1.0f
+                if (SDL_PointInRect(&pt, &global->consts.hcolor_rect) && (event.motion.state & SDL_BUTTON_LMASK)) {
+                    const float fx = (float) (pt.x - global->consts.color_rect.x);
+                    global->ui.color_slider_value = (fx / ((float) global->consts.color_rect.w)); // a value between 0.0f and 1.0f
                     printf("SLIDING 1! At %dx%d (%d percent)\n", pt.x, pt.y,
                            (int) SDL_round(global->ui.color_slider_value * 100.0f));
                     global->ui.color_knob1.x = pt.x - (global->ui.color_knob1.w / 2);
-                    global->ui.color_knob1.x = SDL_max(global->ui.color_knob1.x, color_rect.x);
+                    global->ui.color_knob1.x = SDL_max(global->ui.color_knob1.x, global->consts.color_rect.x);
                     global->ui.color_knob1.x = SDL_min(global->ui.color_knob1.x,
-                                                       (color_rect.x + color_rect.w) - global->ui.color_knob1.w);
-                } else if (SDL_PointInRect(&pt, &hcolor_rect2) && (event.motion.state & SDL_BUTTON_LMASK)) {
-                    const float fx = (float) (pt.x - color_rect2.x);
-                    global->ui.color_slider_value2 = (fx / ((float) color_rect2.w)); // a value between 0.0f and 1.0f
+                                                       (global->consts.color_rect.x + global->consts.color_rect.w) - global->ui.color_knob1.w);
+                } else if (SDL_PointInRect(&pt, &global->consts.hcolor_rect2) && (event.motion.state & SDL_BUTTON_LMASK)) {
+                    const float fx = (float) (pt.x - global->consts.color_rect2.x);
+                    global->ui.color_slider_value2 = (fx / ((float) global->consts.color_rect2.w)); // a value between 0.0f and 1.0f
                     printf("SLIDING 2 ! At %dx%d (%d percent)\n", pt.x, pt.y,
                            (int) SDL_round(global->ui.color_slider_value2 * 100.0f));
                     global->ui.color_knob2.x = pt.x - (global->ui.color_knob2.w / 2);
-                    global->ui.color_knob2.x = SDL_max(global->ui.color_knob2.x, color_rect2.x);
+                    global->ui.color_knob2.x = SDL_max(global->ui.color_knob2.x, global->consts.color_rect2.x);
                     global->ui.color_knob2.x = SDL_min(global->ui.color_knob2.x,
-                                                       (color_rect2.x + color_rect2.w) - global->ui.color_knob2.w);
-                } else if (SDL_PointInRect(&pt, &hcolor_rect3) && (event.motion.state & SDL_BUTTON_LMASK)) {
-                    const float fx = (float) (pt.x - color_rect3.x);
-                    global->ui.color_slider_value3 = (fx / ((float) color_rect3.w)); // a value between 0.0f and 1.0f
+                                                       (global->consts.color_rect2.x + global->consts.color_rect2.w) - global->ui.color_knob2.w);
+                } else if (SDL_PointInRect(&pt, &global->consts.hcolor_rect3) && (event.motion.state & SDL_BUTTON_LMASK)) {
+                    const float fx = (float) (pt.x - global->consts.color_rect3.x);
+                    global->ui.color_slider_value3 = (fx / ((float) global->consts.color_rect3.w)); // a value between 0.0f and 1.0f
                     printf("SLIDING 3! At %dx%d (%d percent)\n", pt.x, pt.y,
                            (int) SDL_round(global->ui.color_slider_value3 * 100.0f));
                     global->ui.color_knob3.x = pt.x - (global->ui.color_knob3.w / 2);
-                    global->ui.color_knob3.x = SDL_max(global->ui.color_knob3.x, color_rect3.x);
+                    global->ui.color_knob3.x = SDL_max(global->ui.color_knob3.x, global->consts.color_rect3.x);
                     global->ui.color_knob3.x = SDL_min(global->ui.color_knob3.x,
-                                                       (color_rect3.x + color_rect3.w) - global->ui.color_knob3.w);
-                } else if (SDL_PointInRect(&pt, &hcolor_rect4) && (event.motion.state & SDL_BUTTON_LMASK)) {
-                    const float fx = (float) (pt.x - color_rect4.x);
-                    global->ui.color_slider_value4 = (fx / ((float) color_rect4.w)); // a value between 0.0f and 1.0f
+                                                       (global->consts.color_rect3.x + global->consts.color_rect3.w) - global->ui.color_knob3.w);
+                } else if (SDL_PointInRect(&pt, &global->consts.hcolor_rect4) && (event.motion.state & SDL_BUTTON_LMASK)) {
+                    const float fx = (float) (pt.x - global->consts.color_rect4.x);
+                    global->ui.color_slider_value4 = (fx / ((float) global->consts.color_rect4.w)); // a value between 0.0f and 1.0f
                     printf("SLIDING 4! At %dx%d (%d percent)\n", pt.x, pt.y,
                            (int) SDL_round(global->ui.color_slider_value4 * 100.0f));
                     global->ui.color_knob4.x = pt.x - (global->ui.color_knob4.w / 2);
-                    global->ui.color_knob4.x = SDL_max(global->ui.color_knob4.x, color_rect4.x);
+                    global->ui.color_knob4.x = SDL_max(global->ui.color_knob4.x, global->consts.color_rect4.x);
                     global->ui.color_knob4.x = SDL_min(global->ui.color_knob4.x,
-                                                       (color_rect4.x + color_rect4.w) - global->ui.color_knob4.w);
+                                                       (global->consts.color_rect4.x + global->consts.color_rect4.w) - global->ui.color_knob4.w);
                 }
                 print_bg(global);
                 print_color(global);
@@ -664,7 +664,7 @@ int main(int argc, char *argv[]) {
             if (strlen(global->ui.inputText) > 0) {
 // Render new text
                 if (global->app.inConfigurationScreen) {
-                    setWindowColor(global->app.renderer, black_color);
+                    setWindowColor(global->app.renderer, global->consts.black_color);
                     print_pseudo_maker(global, global->ui.inputText);
                 }
                 if (global->net.isClient) {
@@ -678,7 +678,7 @@ int main(int argc, char *argv[]) {
                 printf("Empty text\n");
 // Render space texture
                 if (global->app.inConfigurationScreen) {
-                    setWindowColor(global->app.renderer, black_color);
+                    setWindowColor(global->app.renderer, global->consts.black_color);
                     print_pseudo_maker(global, " ");
                 }
                 if (global->net.isClient) {
@@ -852,7 +852,7 @@ int check_for_config(Global *global) {
     }
     createConfFile();
     SDL_StartTextInput();
-    setWindowColor(global->app.renderer, black_color);
+    setWindowColor(global->app.renderer, global->consts.black_color);
     print_pseudo_maker(global, " ");
     chmod("replays", 0777);
     return 0;

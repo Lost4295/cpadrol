@@ -15,9 +15,7 @@ link_directories(final/SDL2)
 set(SOURCES
         final/functions2.c
         final/menu.c
-        final/Puissance4réseauC.c
-        final/Puissance4réseauS.c
-        final/replayer.c
+        final/consts.c
         final/headers/include.h
         final/headers/consts.h
         final/headers/audio.h
@@ -30,6 +28,7 @@ set(SOURCES
         final/headers/replay.h
         final/headers/game.h
         final/headers/global_state.h
+        final/consts.c
 )
 
 add_executable(cpadrol ${SOURCES})
@@ -37,7 +36,6 @@ add_executable(cpadrol ${SOURCES})
 # --- Linking des libs SDL2 ---
 target_link_libraries(cpadrol
         SDL2
-        SDL2main
         SDL2_image
         SDL2_mixer
         SDL2_ttf

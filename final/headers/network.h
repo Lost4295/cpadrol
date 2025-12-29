@@ -12,8 +12,8 @@
 
 const char *get_ip();
 
-TCPsocket createServer();
-TCPsocket createClient(const char *ip);
+TCPsocket createServer(Global * global);
+TCPsocket createClient(const char *ip, Global * global);
 
 void sendMove(Global * global, int move);
 int receiveMove(Global * global);

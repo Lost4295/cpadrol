@@ -25,7 +25,7 @@ void pop(char *s) {
     }
 }
 
-void *musicFinishedCallback(Global* global) {
+void *musicFinishedCallback(Global *global) {
     printf("Music finished.\n");
     (global->audio.currentMusic == 6) ? (global->audio.currentMusic = 1) : (global->audio.currentMusic++);
     char text[50];
@@ -47,7 +47,7 @@ void *musicFinishedCallback(Global* global) {
     return NULL;
 }
 
-void launchMusic(Global* global) {
+void launchMusic(Global *global) {
     if (!global->audio.mute) {
         char path[30];
         char musique[20];
@@ -83,7 +83,13 @@ void print_bg(Global *global) {
         img_texture = SDL_CreateTextureFromSurface(global->app.renderer, image);
         SDL_RenderCopy(global->app.renderer, img_texture, NULL, NULL);
     } else {
-        if (SDL_SetRenderDrawColor(global->app.renderer, colorR, colorG, colorB, colorA) < 0) {
+        if (SDL_SetRenderDrawColor(
+                global->app.renderer,
+                global->consts.colorR,
+                global->consts.colorG,
+                global->consts.colorB,
+                global->consts.colorA
+        ) < 0) {
             printf("Erreur SDL_SetRenderDrawColor : %s", SDL_GetError());
         };
         if (SDL_RenderFillRect(global->app.renderer, NULL) < 0) {
@@ -139,8 +145,8 @@ int init(Global *global) {
     img_texture = SDL_CreateTextureFromSurface(global->app.renderer, image);
     SDL_RenderCopy(global->app.renderer, img_texture, NULL, NULL);
     print_main_title(global);
-    printText(global->app.littleFont, global->app.renderer, black_color, "Realisé par Tata , Titi et Toto Roger",
-              &authors, white_color);
+    printText(global->app.littleFont, global->app.renderer,  global->consts.black_color, "Realisé par Tata , Titi et Toto Roger",
+              &global->consts.authors,  global->consts.white_color);
     SDL_RenderPresent(global->app.renderer);
     return 0;
 }
@@ -173,7 +179,8 @@ int setWindowColor(SDL_Renderer *renderer, SDL_Color color) {
 }
 
 void
-printText(TTF_Font *font, SDL_Renderer *renderer, SDL_Color color, char *texte, SDL_Rect *dest, SDL_Color backgroundColor) {
+printText(TTF_Font *font, SDL_Renderer *renderer, SDL_Color color, char *texte, SDL_Rect *dest,
+          SDL_Color backgroundColor) {
     SDL_Surface *text, *bgtext;
 
     bgtext = TTF_RenderUTF8_Blended(font, texte, backgroundColor);
@@ -201,13 +208,13 @@ printText(TTF_Font *font, SDL_Renderer *renderer, SDL_Color color, char *texte, 
 }
 
 void print_main_title(Global *global) {
-    printText(global->app.titleFont, global->app.renderer, black_color, "Puissance 4", &title, white_color);
+    printText(global->app.titleFont, global->app.renderer,  global->consts.black_color, "Puissance 4", &global->consts.title,  global->consts.white_color);
     SDL_RenderPresent(global->app.renderer);
 }
 
 void print_menu_opts(Global *global) {
     print_bg(global);
-    printText(global->app.titleFont, global->app.renderer, black_color, "Puissance 4", &title, white_color);
+    printText(global->app.titleFont, global->app.renderer,  global->consts.black_color, "Puissance 4", &global->consts.title,  global->consts.white_color);
 
     SDL_Rect rects[4];
     rects[0].x = 50;
@@ -229,11 +236,11 @@ void print_menu_opts(Global *global) {
 
     for (int i = 0; i <= 3; i++) {
         if (global->app.indexSelectedForMenu == i) {
-            printText(global->app.font, global->app.renderer, yellow_color, global->game.menuOpts[i], &rects[i],
-                      black_color);
+            printText(global->app.font, global->app.renderer, global->consts.yellow_color, global->game.menuOpts[i], &rects[i],
+                       global->consts.black_color);
         } else {
-            printText(global->app.font, global->app.renderer, white_color, global->game.menuOpts[i], &rects[i],
-                      black_color);
+            printText(global->app.font, global->app.renderer,  global->consts.white_color, global->game.menuOpts[i], &rects[i],
+                       global->consts.black_color);
         }
     }
     SDL_RenderPresent(global->app.renderer);
@@ -265,11 +272,11 @@ void print_play_opts(Global *global) {
 
     for (int i = 0; i <= 4; i++) {
         if (global->app.indexSelectedForPlayMenu == i) {
-            printText(global->app.font, global->app.renderer, yellow_color, global->game.playOpts[i], &rects[i],
-                      black_color);
+            printText(global->app.font, global->app.renderer,  global->consts.yellow_color, global->game.playOpts[i], &rects[i],
+                       global->consts.black_color);
         } else {
-            printText(global->app.font, global->app.renderer, white_color, global->game.playOpts[i], &rects[i],
-                      black_color);
+            printText(global->app.font, global->app.renderer,  global->consts.white_color, global->game.playOpts[i], &rects[i],
+                       global->consts.black_color);
         }
     }
     SDL_RenderPresent(global->app.renderer);
@@ -304,11 +311,11 @@ void print_settings_opts(Global *global) {
 
     for (int i = 0; i < 4; i++) {
         if (global->app.indexSelectedForSettings == i) {
-            printText(global->app.font, global->app.renderer, yellow_color, global->game.settingsOpts[i], &rects[i],
-                      black_color);
+            printText(global->app.font, global->app.renderer,  global->consts.yellow_color, global->game.settingsOpts[i], &rects[i],
+                       global->consts.black_color);
         } else {
-            printText(global->app.font, global->app.renderer, black_color, global->game.settingsOpts[i], &rects[i],
-                      white_color);
+            printText(global->app.font, global->app.renderer,  global->consts.black_color, global->game.settingsOpts[i], &rects[i],
+                       global->consts.white_color);
         }
     }
     SDL_RenderPresent(global->app.renderer);
@@ -324,9 +331,9 @@ void print_pseudo_maker(Global *global, char *texte) {
     rects[1].w = 100;
     rects[0].h = 100;
     rects[1].h = 100;
-    printText(global->app.font, global->app.renderer, white_color, "Merci d'entrer votre pseudo.", &rects[0],
-              black_color);
-    printText(global->app.font, global->app.renderer, white_color, texte, &rects[1], black_color);
+    printText(global->app.font, global->app.renderer,  global->consts.white_color, "Merci d'entrer votre pseudo.", &rects[0],
+               global->consts.black_color);
+    printText(global->app.font, global->app.renderer,  global->consts.white_color, texte, &rects[1],  global->consts.black_color);
     SDL_RenderPresent(global->app.renderer);
 }
 
@@ -341,9 +348,9 @@ void print_ip_renderer(Global *global, char *texte) {
     rects[1].w = 100;
     rects[0].h = 100;
     rects[1].h = 100;
-    printText(global->app.font, global->app.renderer, white_color, "Merci d'entrer l'ip de l'autre personne.",
-              &rects[0], black_color);
-    printText(global->app.font, global->app.renderer, white_color, texte, &rects[1], black_color);
+    printText(global->app.font, global->app.renderer,  global->consts.white_color, "Merci d'entrer l'ip de l'autre personne.",
+              &rects[0],  global->consts.black_color);
+    printText(global->app.font, global->app.renderer,  global->consts.white_color, texte, &rects[1],  global->consts.black_color);
     SDL_RenderPresent(global->app.renderer);
 }
 
@@ -361,11 +368,11 @@ void loadSounds(Global *global) {
     }
 }
 
-void get_user_vars(Global* global) {
-    rect.x = 480;
-    rect.y = 140;
-    rect.w = 100;
-    rect.h = 100;
+void get_user_vars(Global *global) {
+    global->consts.rect.x = 480;
+    global->consts.rect.y = 140;
+    global->consts.rect.w = 100;
+    global->consts.rect.h = 100;
     FILE *file = fopen("config.txt", "r");
     char line[250];
     char texte[250];
@@ -386,11 +393,11 @@ void get_user_vars(Global* global) {
             strcat(texte, ane);
             strcat(texte, " !");
             if (strcmp(ane, "Toto") == 0) {
-                global->flagSecretZacharie = 1;
+                global->consts.flagSecretZacharie = 1;
             } else if (strcmp(ane, "Titi") == 0) {
-                global->flagSecretYlan = 1;
+                global->consts.flagSecretYlan = 1;
             } else if (strcmp(ane, "Tata") == 0) {
-                global->flagSecretMathis = 1;
+                global->consts.flagSecretMathis = 1;
             }
         } else if (strcmp(p, "Music") == 0) {
             p = strtok(NULL, d);
@@ -411,19 +418,19 @@ void get_user_vars(Global* global) {
         } else if (strcmp(p, "Red") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
-            colorR = atoi(ps);
+            global->consts.colorR = atoi(ps);
         } else if (strcmp(p, "Green") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
-            colorG = atoi(ps);
+            global->consts.colorG = atoi(ps);
         } else if (strcmp(p, "Blue") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
-            colorB = atoi(ps);
+            global->consts.colorB = atoi(ps);
         } else if (strcmp(p, "Alpha") == 0) {
             p = strtok(NULL, d);
             char *ps = strtok(p, n);
-            colorA = atoi(ps);
+            global->consts.colorA = atoi(ps);
         }
     }
     fclose(file);
@@ -582,7 +589,7 @@ int InsertCoin(Global *global, int selectedColumn) {
         SDL_Rect recter;
         recter.x = 400;
         recter.y = 50;
-        printText(global->app.font, global->app.renderer, red_color, "Colonne pleine !", &recter, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.red_color, "Colonne pleine !", &recter,  global->consts.black_color);
         if (!global->audio.mute) {
             Mix_PlayChannel(-1, global->audio.error, 0);
         }
@@ -612,7 +619,8 @@ int InsertCoin(Global *global, int selectedColumn) {
 
 void checkSecretPions(int i, int j, Global *global) {
     SDL_Rect rct = {j * 50 + 28, i * 50 + 28, 35, 35};
-    if ((global->flagSecretYlan && global->game.tableau[i][j] == 1) || (global->flagSecretYlan && global->game.tableau[i][j] == 3) ||
+    if ((global->consts.flagSecretYlan && global->game.tableau[i][j] == 1) ||
+        (global->consts.flagSecretYlan && global->game.tableau[i][j] == 3) ||
         ((global->net.isClient || global->net.isServer) && (strcmp("Titi", global->net.player2ps) == 0 &&
                                                             (global->game.tableau[i][j] == 2 ||
                                                              global->game.tableau[i][j] == 4)))) {
@@ -627,8 +635,8 @@ void checkSecretPions(int i, int j, Global *global) {
         SDL_DestroyTexture(img_texture);
         SDL_FreeSurface(image);
     }
-    if ((global->flagSecretMathis && global->game.tableau[i][j] == 1) ||
-        (global->flagSecretMathis && global->game.tableau[i][j] == 3) ||
+    if ((global->consts.flagSecretMathis && global->game.tableau[i][j] == 1) ||
+        (global->consts.flagSecretMathis && global->game.tableau[i][j] == 3) ||
         ((global->net.isClient || global->net.isServer) && (strcmp("Tata", global->net.player2ps) == 0 &&
                                                             (global->game.tableau[i][j] == 2 ||
                                                              global->game.tableau[i][j] == 4)))) {
@@ -644,8 +652,8 @@ void checkSecretPions(int i, int j, Global *global) {
         SDL_DestroyTexture(img_texture);
         SDL_FreeSurface(image);
     }
-    if ((global->flagSecretZacharie && global->game.tableau[i][j] == 1) ||
-        (global->flagSecretZacharie && global->game.tableau[i][j] == 3) ||
+    if ((global->consts.flagSecretZacharie && global->game.tableau[i][j] == 1) ||
+        (global->consts.flagSecretZacharie && global->game.tableau[i][j] == 3) ||
         ((global->net.isClient || global->net.isServer) && (strcmp("Toto", global->net.player2ps) == 0 &&
                                                             (global->game.tableau[i][j] == 2 ||
                                                              global->game.tableau[i][j] == 4)))) {
@@ -676,19 +684,20 @@ void print_turn(Global *global) {
         strcpy(turn, t);
         strcat(turn, n);
         strcat(turn, a);
-        printText(global->app.littleFont, global->app.renderer, white_color, turn, &re, black_color);
+        printText(global->app.littleFont, global->app.renderer,  global->consts.white_color, turn, &re,  global->consts.black_color);
         printChooseArrow(global, global->app.indexSelectedForSelectColumn);
         SDL_Rect re2;
         re.x = 400;
         re.y = 70;
         if ((global->net.isServer && global->game.joueur == 2) || (global->net.isClient && global->game.joueur == 1)) {
             printf("En attente de l'autre joueur...\n");
-            printText(global->app.littleFont, global->app.renderer, white_color, "En attente de l'autre joueur...", &re2, black_color);
+            printText(global->app.littleFont, global->app.renderer,  global->consts.white_color, "En attente de l'autre joueur...",
+                      &re2,  global->consts.black_color);
         }
     }
 }
 
-void turnsreplay(char *p, Global* global) {
+void turnsreplay(char *p, Global *global) {
     int colonne = p[0] - '0';
     printf("\n");
     InsertCoin(global, colonne - 1);
@@ -803,7 +812,7 @@ void checkLines(Global *global) {
                     global->game.tableau[i][j + 2] = 4;
                     global->game.tableau[i][j + 3] = 4;
                 }
-                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1, global);
+                return endgame((global->game.joueur == 1) ? global->game.joueur : 2, 1, global);
             }
         }
     }
@@ -827,7 +836,7 @@ void checkColumns(Global *global) {
                     global->game.tableau[i + 2][j] = 4;
                     global->game.tableau[i + 3][j] = 4;
                 }
-                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1, global);
+                return endgame((global->game.joueur == 1) ? global->game.joueur : 2, 1, global);
             }
         }
     }
@@ -851,7 +860,7 @@ void checkDiagonals(Global *global) {
                     global->game.tableau[i + 2][j + 2] = 4;
                     global->game.tableau[i + 3][j + 3] = 4;
                 }
-                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1, global);
+                return endgame((global->game.joueur == 1) ? global->game.joueur : 2, 1, global);
             } else if (global->game.tableau[i][j] == global->game.tableau[i + 1][j - 1] &&
                        global->game.tableau[i][j] == global->game.tableau[i + 2][j - 2] &&
                        global->game.tableau[i][j] == global->game.tableau[i + 3][j - 3] &&
@@ -868,7 +877,7 @@ void checkDiagonals(Global *global) {
                     global->game.tableau[i + 2][j - 2] = 4;
                     global->game.tableau[i + 3][j - 3] = 4;
                 }
-                return endgame((global->game.joueur == 1)?global->game.joueur:2, 1,global);
+                return endgame((global->game.joueur == 1) ? global->game.joueur : 2, 1, global);
             }
         }
     }
@@ -881,7 +890,7 @@ void endgame(int joueurGagnant, int result, Global *global) {
     if (result == 0) {
         char *egal = "Aucun joueur n'a réussi a aligner 4 pions. C'est une égalité !";
         Mix_PlayChannel(-1, global->audio.lose, 0);
-        printText(global->app.font, global->app.renderer, white_color, egal, &authors, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.white_color, egal, &global->consts.authors,  global->consts.black_color);
         printf("%s\n", egal);
     } else if (result == 1) {
         char *t = "Le joueur ";
@@ -893,16 +902,16 @@ void endgame(int joueurGagnant, int result, Global *global) {
         strcpy(wj, t);
         strcat(wj, n);
         strcat(wj, a);
-        printText(global->app.font, global->app.renderer, white_color, wj, &authors, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.white_color, wj, &global->consts.authors,  global->consts.black_color);
         printf("%d gagne la partie !\n", joueurGagnant);
         Mix_PlayChannel(-1, global->audio.win, 0);
     }
     if (global->net.isServer && global->game.joueur == 1 || global->net.isClient && global->game.joueur == 2) {
         Mix_PlayChannel(-1, global->audio.win, 0);
-        printText(global->app.font, global->app.renderer, white_color, "Félicitations !", &fin, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.white_color, "Félicitations !", &global->consts.fin,  global->consts.black_color);
     } else if (global->net.isServer && global->game.joueur == 2 || global->net.isClient && global->game.joueur == 1) {
         Mix_PlayChannel(-1, global->audio.lose, 0);
-        printText(global->app.font, global->app.renderer, white_color, "Dommage !", &fin, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.white_color, "Dommage !", &global->consts.fin,  global->consts.black_color);
     }
     global->game.ended = true;
 }
@@ -1050,7 +1059,7 @@ int printreplayfiles(Global *global) {
 #ifdef _DIRENT_HAVE_D_TYPE
             if (dir->d_type == DT_REG)
             {
-                printText(global->app.font, global->app.renderer, white_color, dir->d_name, &rects[i], black_color);
+                printText(global->app.font, global->app.renderer,  global->consts.white_color, dir->d_name, &rects[i],  global->consts.black_color);
                 i++;
             }
 #else
@@ -1062,7 +1071,7 @@ int printreplayfiles(Global *global) {
             test = strtok(NULL, p);
             printf("test = %s\n", test);
             if ((strcmp(test, "txt")) == 0) {
-                printText(global->app.font, global->app.renderer, white_color, dir->d_name, &rects[i], black_color);
+                printText(global->app.font, global->app.renderer,  global->consts.white_color, dir->d_name, &rects[i],  global->consts.black_color);
                 i++;
             }
 #endif
@@ -1121,12 +1130,12 @@ int printmusicfiles(Global *global, int num) {
                     textmus[9] = '\0';
                     if (i == indexSelectedForMenu)
                     {
-                        printText(font, renderer, yellow_color, textmus, &rects[i], black_color);
+                        printText(font, renderer,  global->consts.yellow_color, textmus, &rects[i],  global->consts.black_color);
                         printf(" actual : %d = %s\n", i, dir->d_name);
                     }
                     else
                     {
-                        printText(font, renderer, white_color, textmus, &rects[i], black_color);
+                        printText(font, renderer,  global->consts.white_color, textmus, &rects[i],  global->consts.black_color);
                     }
                     printf("%d = %s\n", i, dir->d_name);
                     i++;
@@ -1144,11 +1153,11 @@ int printmusicfiles(Global *global, int num) {
                     textmus[9] = '\0';
                     printf("dir->d_name = %s\n", dir->d_name);
                     if (i == num) {
-                        printText(global->app.font, global->app.renderer, yellow_color, textmus, &rects[i],
-                                  black_color);
+                        printText(global->app.font, global->app.renderer,  global->consts.yellow_color, textmus, &rects[i],
+                                   global->consts.black_color);
                         printf(" actual : %d = %s\n", i, dir->d_name);
                     } else {
-                        printText(global->app.font, global->app.renderer, white_color, textmus, &rects[i], black_color);
+                        printText(global->app.font, global->app.renderer,  global->consts.white_color, textmus, &rects[i],  global->consts.black_color);
                     }
                     printf("%d = %s\n", i, dir->d_name);
                     i++;
@@ -1169,26 +1178,26 @@ void print_music_title(Global *global) {
     rects.y = 20;
     rects.w = 100;
     rects.h = 100;
-    printText(global->app.font, global->app.renderer, white_color, "Choisissez une musique à lancer.", &rects,
-              black_color);
-    rect.x = 600;
-    rect.y = 120;
-    rect.w = 100;
-    rect.h = 100;
+    printText(global->app.font, global->app.renderer,  global->consts.white_color, "Choisissez une musique à lancer.", &rects,
+               global->consts.black_color);
+    global->consts.rect.x = 600;
+    global->consts.rect.y = 120;
+    global->consts.rect.w = 100;
+    global->consts.rect.h = 100;
     SDL_Rect rect2;
     rect2.x = 600;
     rect2.y = 200;
     rect2.w = 100;
     rect2.h = 100;
     if (global->audio.loop) {
-        printText(global->app.font, global->app.renderer, yellow_color, loopText, &rect, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.yellow_color, global->consts.loopText, &global->consts.rect,  global->consts.black_color);
     } else {
-        printText(global->app.font, global->app.renderer, white_color, loopText, &rect, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.white_color, global->consts.loopText, &global->consts.rect,  global->consts.black_color);
     }
     if (global->audio.autoMode) {
-        printText(global->app.font, global->app.renderer, yellow_color, autooText, &rect2, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.yellow_color, global->consts.autooText, &rect2,  global->consts.black_color);
     } else {
-        printText(global->app.font, global->app.renderer, white_color, autooText, &rect2, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.white_color, global->consts.autooText, &rect2,  global->consts.black_color);
     }
     SDL_RenderPresent(global->app.renderer);
 }
@@ -1199,8 +1208,8 @@ void print_replay_title(Global *global) {
     rects.y = 20;
     rects.w = 100;
     rects.h = 100;
-    printText(global->app.font, global->app.renderer, white_color, "Choisissez un replayText à jouer.", &rects,
-              black_color);
+    printText(global->app.font, global->app.renderer,  global->consts.white_color, "Choisissez un replayText à jouer.", &rects,
+               global->consts.black_color);
     SDL_RenderPresent(global->app.renderer);
 }
 
@@ -1248,12 +1257,12 @@ void print_files(Global *global, int num, int maxfiles) {
             {
                 if (i == indexSelectedForMenu)
                 {
-                    printText(global->app.font, global->app.renderer, yellow_color, dir->d_name, &rects[i], black_color);
+                    printText(global->app.font, global->app.renderer,  global->consts.yellow_color, dir->d_name, &rects[i],  global->consts.black_color);
                     printf(" actual : %d = %s\n", i, dir->d_name);
                 }
                 else
                 {
-                    printText(global->app.font, global->app.renderer, white_color, dir->d_name, &rects[i], black_color);
+                    printText(global->app.font, global->app.renderer,  global->consts.white_color, dir->d_name, &rects[i],  global->consts.black_color);
                 }
                 printf("%d = %s\n", i, dir->d_name);
                 i++;
@@ -1265,11 +1274,11 @@ void print_files(Global *global, int num, int maxfiles) {
             }
             if (d->dd_name != NULL) {
                 if (i == num) {
-                    printText(global->app.font, global->app.renderer, yellow_color, dir->d_name, &rects[i],
-                              black_color);
+                    printText(global->app.font, global->app.renderer,  global->consts.yellow_color, dir->d_name, &rects[i],
+                               global->consts.black_color);
                     printf(" actual : %d = %s\n", i, dir->d_name);
                 } else {
-                    printText(global->app.font, global->app.renderer, white_color, dir->d_name, &rects[i], black_color);
+                    printText(global->app.font, global->app.renderer,  global->consts.white_color, dir->d_name, &rects[i],  global->consts.black_color);
                 }
                 printf("%d = %s\n", i, dir->d_name);
                 i++;
@@ -1408,11 +1417,11 @@ void replayGame(Global *global) {
                             char d[] = "-";
                             char *p = strtok(line, d);
                             printf("Player 1: %s\n", p);
-                            printText(global->app.font, global->app.renderer, red_color, p, &re, black_color);
-                            printText(global->app.font, global->app.renderer, white_color, "vs", &re2, black_color);
+                            printText(global->app.font, global->app.renderer,  global->consts.red_color, p, &re,  global->consts.black_color);
+                            printText(global->app.font, global->app.renderer,  global->consts.white_color, "vs", &re2,  global->consts.black_color);
                             p = strtok(NULL, d);
                             printf("Player 2: %s\n", p);
-                            printText(global->app.font, global->app.renderer, yellow_color, p, &re3, black_color);
+                            printText(global->app.font, global->app.renderer,  global->consts.yellow_color, p, &re3,  global->consts.black_color);
                             lcount++;
                             SDL_RenderPresent(global->app.renderer);
                             SDL_Delay(3000);
@@ -1456,13 +1465,13 @@ void replayGame(Global *global) {
                     {
                         char *wj = "The game is not finished.";
                         char *wj2 = "There is no winner : the file you have given is not a valid replay.";
-                        printText(global->app.littleFont, global->app.renderer, white_color, wj, &authors, black_color);
+                        printText(global->app.littleFont, global->app.renderer,  global->consts.white_color, wj, &global->consts.authors,  global->consts.black_color);
                         SDL_Rect authors2;
                         authors2.x = authors.x;
                         authors2.y = authors.y + 50;
                         authors2.w = 0;
                         authors2.h = 0;
-                        printText(global->app.littleFont, global->app.renderer, white_color, wj2, &authors2, black_color);
+                        printText(global->app.littleFont, global->app.renderer,  global->consts.white_color, wj2, &authors2,  global->consts.black_color);
                         printf("%s\n", wj);
                         printf("%s\n", wj2);
                         SDL_RenderPresent(global->app.renderer);
@@ -1577,11 +1586,11 @@ void replayGame(Global *global) {
                                 char d[] = "-";
                                 char *p = strtok(line, d);
                                 printf("Player 1: %s\n", p);
-                                printText(global->app.font, global->app.renderer, red_color, p, &re, black_color);
-                                printText(global->app.font, global->app.renderer, white_color, "vs", &re2, black_color);
+                                printText(global->app.font, global->app.renderer,  global->consts.red_color, p, &re,  global->consts.black_color);
+                                printText(global->app.font, global->app.renderer,  global->consts.white_color, "vs", &re2,  global->consts.black_color);
                                 p = strtok(NULL, d);
                                 printf("Player 2: %s\n", p);
-                                printText(global->app.font, global->app.renderer, yellow_color, p, &re3, black_color);
+                                printText(global->app.font, global->app.renderer,  global->consts.yellow_color, p, &re3,  global->consts.black_color);
                                 lcount++;
                                 SDL_RenderPresent(global->app.renderer);
                                 SDL_Delay(3000);
@@ -1615,13 +1624,15 @@ void replayGame(Global *global) {
                         if (!global->game.ended) {
                             char *wj = "The game is not finished.";
                             char *wj2 = "There is no winner : the file you have given is not a valid replayText.";
-                            printText(global->app.littleFont, global->app.renderer, white_color, wj, &authors, black_color);
+                            printText(global->app.littleFont, global->app.renderer,  global->consts.white_color, wj, &global->consts.authors,
+                                       global->consts.black_color);
                             SDL_Rect authors2;
-                            authors2.x = authors.x;
-                            authors2.y = authors.y + 50;
+                            authors2.x = global->consts.authors.x;
+                            authors2.y = global->consts.authors.y + 50;
                             authors2.w = 0;
                             authors2.h = 0;
-                            printText(global->app.littleFont, global->app.renderer, white_color, wj2, &authors2, black_color);
+                            printText(global->app.littleFont, global->app.renderer,  global->consts.white_color, wj2, &authors2,
+                                       global->consts.black_color);
                             printf("%s\n", wj);
                             printf("%s\n", wj2);
                             SDL_RenderPresent(global->app.renderer);
@@ -1729,28 +1740,28 @@ void print_color(Global *global) {
     SDL_Rect rectt2;
     SDL_Rect rectt3;
     SDL_Rect rectt4;
-    rectt.x = global->ui.color_rect.x + 520;
+    global->consts.rectt.x = global->ui.color_rect.x + 520;
     rectt2.x = global->ui.color_rect2.x + 520;
     rectt3.x = global->ui.color_rect3.x + 520;
     rectt4.x = global->ui.color_rect4.x + 520;
-    rectt.y = global->ui.color_rect.y;
+    global->consts.rectt.y = global->ui.color_rect.y;
     rectt2.y = global->ui.color_rect2.y;
     rectt3.y = global->ui.color_rect3.y;
     rectt4.y = global->ui.color_rect4.y;
-    printText(global->app.font, global->app.renderer, black_color, "Rouge", &rectt, white_color);
-    printText(global->app.font, global->app.renderer, black_color, "Vert", &rectt2, white_color);
-    printText(global->app.font, global->app.renderer, black_color, "Bleu", &rectt3, white_color);
-    printText(global->app.font, global->app.renderer, black_color, "Alpha", &rectt4, white_color);
+    printText(global->app.font, global->app.renderer,  global->consts.black_color, "Rouge", &global->consts.rectt,  global->consts.white_color);
+    printText(global->app.font, global->app.renderer,  global->consts.black_color, "Vert", &rectt2,  global->consts.white_color);
+    printText(global->app.font, global->app.renderer,  global->consts.black_color, "Bleu", &rectt3,  global->consts.white_color);
+    printText(global->app.font, global->app.renderer,  global->consts.black_color, "Alpha", &rectt4,  global->consts.white_color);
     SDL_SetRenderDrawColor(global->app.renderer, 0, 0, 255, 255);
     SDL_RenderFillCircle(global, global->ui.color_knob1.x, global->ui.color_knob1.y + 10, 25);
     SDL_RenderFillCircle(global, global->ui.color_knob2.x, global->ui.color_knob2.y + 10, 25);
     SDL_RenderFillCircle(global, global->ui.color_knob3.x, global->ui.color_knob3.y + 10, 25);
     SDL_RenderFillCircle(global, global->ui.color_knob4.x, global->ui.color_knob4.y + 10, 25);
     SDL_RenderPresent(global->app.renderer);
-    colorR = convertValue((int) SDL_round(global->ui.color_slider_value * 100.0f));
-    colorG = convertValue((int) SDL_round(global->ui.color_slider_value2 * 100.0f));
-    colorB = convertValue((int) SDL_round(global->ui.color_slider_value3 * 100.0f));
-    colorA = convertValue((int) SDL_round(global->ui.color_slider_value4 * 100.0f));
+    global->consts.colorR = convertValue((int) SDL_round(global->ui.color_slider_value * 100.0f));
+    global->consts.colorG = convertValue((int) SDL_round(global->ui.color_slider_value2 * 100.0f));
+    global->consts.colorB = convertValue((int) SDL_round(global->ui.color_slider_value3 * 100.0f));
+    global->consts.colorA = convertValue((int) SDL_round(global->ui.color_slider_value4 * 100.0f));
 }
 
 void createConfFile() {
@@ -1907,17 +1918,17 @@ void reprint(Global *global) {
         print_music_title(global);
         printmusicfiles(global, global->audio.currentMusic);
     } else if (global->game.ended) {
-        printText(global->app.font, global->app.renderer, white_color, "Appuyez sur entrée pour revenir au menu.",
-                  &authors, black_color);
+        printText(global->app.font, global->app.renderer,  global->consts.white_color, "Appuyez sur entrée pour revenir au menu.",
+                  &global->consts.authors,  global->consts.black_color);
     }
     SDL_RenderPresent(global->app.renderer);
 }
 
-TCPsocket createServer() {
+TCPsocket createServer(Global * global) {
     IPaddress ip;
     TCPsocket server;
 
-    if (SDLNet_ResolveHost(&ip, NULL, PORT) < 0) {
+    if (SDLNet_ResolveHost(&ip, NULL, global->consts.PORT) < 0) {
         fprintf(stderr, "SDLNet_ResolveHost: %s\n", SDLNet_GetError());
         exit(EXIT_FAILURE);
     }
@@ -1944,11 +1955,11 @@ TCPsocket createServer() {
 }
 
 // Connexion à un serveur TCP
-TCPsocket createClient(const char *ip) {
+TCPsocket createClient(const char *ip, Global * global) {
     IPaddress ipAddr;
     TCPsocket client;
 
-    if (SDLNet_ResolveHost(&ipAddr, ip, PORT) < 0) {
+    if (SDLNet_ResolveHost(&ipAddr, ip, global->consts.PORT) < 0) {
         fprintf(stderr, "SDLNet_ResolveHost: %s\n", SDLNet_GetError());
         exit(EXIT_FAILURE);
     }
@@ -1975,7 +1986,7 @@ int receiveMove(Global *global) {
     return SDLNet_Read32(&netCol);
 }
 
-void listenForBroadcasts(Global * global) {
+void listenForBroadcasts(Global *global) {
     UDPsocket udpSocket;
     UDPpacket *packet;
 
@@ -2041,7 +2052,7 @@ void printClientMenu(Global *global) {
         printf("Aucun serveur trouvé.\n");
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Aucun serveur trouvé", "Aucun serveur trouvé.", NULL);
         global->app.inBaseMenuScreen = 1;
-        global->app.inChoosingServerScreen= 0;
+        global->app.inChoosingServerScreen = 0;
         reprint(global);
     } else {
         SDL_RenderClear(global->app.renderer);
@@ -2060,7 +2071,8 @@ void printClientMenu(Global *global) {
             rects[j].w = 100;
         }
         for (int i = 0; i < global->net.clientCount; i++) {
-            printText(global->app.font, global->app.renderer, white_color, global->net.clientList[i], &rects[i], black_color);
+            printText(global->app.font, global->app.renderer,  global->consts.white_color, global->net.clientList[i], &rects[i],
+                       global->consts.black_color);
         }
         SDL_RenderPresent(global->app.renderer);
         printf("Serveurs trouvés :\n");
@@ -2088,9 +2100,11 @@ void chooseClientMenu(Global *global) {
     }
     for (int i = 0; i < global->net.clientCount; i++) {
         if (i == global->app.indexSelectedForChooseClient) {
-            printText(global->app.font, global->app.renderer, yellow_color, global->net.clientList[i], &rects[i], black_color);
+            printText(global->app.font, global->app.renderer,  global->consts.yellow_color, global->net.clientList[i], &rects[i],
+                       global->consts.black_color);
         } else {
-            printText(global->app.font, global->app.renderer, white_color, global->net.clientList[i], &rects[i], black_color);
+            printText(global->app.font, global->app.renderer,  global->consts.white_color, global->net.clientList[i], &rects[i],
+                       global->consts.black_color);
         }
     }
 }
@@ -2118,6 +2132,53 @@ Global *init_global_state() {
         return NULL;
     }
 
+    // Consts Initialization
+    global->consts.DT_REG = 8;
+    global->consts.colorR = 20;
+    global->consts.colorG = 25;
+    global->consts.colorB = 25;
+    global->consts.colorA = 145;
+    global->consts.PORT = 42069;
+
+    global->consts.playText = "Play";
+    global->consts.replayText = "Regarder une rediffusion";
+    global->consts.settingsText = "Paramètres";
+    global->consts.quitText = "Quitter";
+    global->consts.hostText = "Héberger la connexion";
+    global->consts.clientText = "Se connecter à un serveur";
+    global->consts.lookupText = "Chercher un serveur";
+    global->consts.localText = "Jouer à deux en local";
+    global->consts.musicText = "Changer de musique";
+    global->consts.retourText = "Retour";
+    global->consts.rtmText = "Retour au Menu";
+    global->consts.mscolorText = "Modifier la couleur de l'écran";
+    global->consts.mpseudoText = "Modifier le pseudo";
+    global->consts.loopText = "(L)oop la musique";
+    global->consts.autooText = "Lecture (A)utomatique";
+
+    global->consts.echtoexText = "Appuyez sur Echap pour quitter";
+
+    global->consts.authors = (SDL_Rect){0, 400, 100, 100};
+    global->consts.rect = (SDL_Rect){100, 100, 100, 100},
+    global->consts.dst = (SDL_Rect){0, 0, 0, 0},
+    global->consts.recte = (SDL_Rect){100, 140, 100, 100},
+    global->consts.rectt = (SDL_Rect){100, 200, 100, 100};
+    global->consts.title = (SDL_Rect){350, 15, 100, 100};
+    global->consts.fin = (SDL_Rect){0, 450, 100, 100};
+    global->consts.black_color = (SDL_Color){0, 0, 0, 255};
+    global->consts.red_color = (SDL_Color){255, 0, 0, 255};
+    global->consts.yellow_color = (SDL_Color){255, 255, 0, 255};
+    global->consts.white_color = (SDL_Color){255, 255, 255, 255};
+
+    global->consts.color_rect = (SDL_Rect){(640 - 500) / 2, 200, 500, 20};
+    global->consts.color_rect2 = (SDL_Rect){(640 - 500) / 2, 350, 500, 20};
+    global->consts.color_rect3 = (SDL_Rect){(640 - 500) / 2, 500, 500, 20};
+    global->consts.color_rect4 = (SDL_Rect){(640 - 500) / 2, 650, 500, 20};
+    global->consts.hcolor_rect = (SDL_Rect){(640 - 500) / 2, 180, 500, 60};
+    global->consts.hcolor_rect2 = (SDL_Rect){(640 - 500) / 2, 330, 500, 60};
+    global->consts.hcolor_rect3 = (SDL_Rect){(640 - 500) / 2, 480, 500, 60};
+    global->consts.hcolor_rect4 = (SDL_Rect){(640 - 500) / 2, 630, 500, 60};
+
     // ----App Context Initialization---- //
     global->app.window = NULL;
     global->app.renderer = NULL;
@@ -2132,41 +2193,41 @@ Global *init_global_state() {
 
     // ----Game State Initialization---- //
 
-    global->game.menuOpts[0] = playText;
-    global->game.menuOpts[1] = replayText;
-    global->game.menuOpts[2] = settingsText;
-    global->game.menuOpts[3] = quitText;
+    global->game.menuOpts[0] = global->consts.playText;
+    global->game.menuOpts[1] = global->consts.replayText;
+    global->game.menuOpts[2] = global->consts.settingsText;
+    global->game.menuOpts[3] = global->consts.quitText;
 
-    global->game.settingsOpts[0] = mscolorText;
-    global->game.settingsOpts[1] = mpseudoText;
-    global->game.settingsOpts[2] = musicText;
-    global->game.settingsOpts[3] = rtmText;
+    global->game.settingsOpts[0] = global->consts.mscolorText;
+    global->game.settingsOpts[1] = global->consts.mpseudoText;
+    global->game.settingsOpts[2] = global->consts.musicText;
+    global->game.settingsOpts[3] = global->consts.rtmText;
 
-    global->game.playOpts[0] = hostText;
-    global->game.playOpts[1] = clientText;
-    global->game.playOpts[2] = localText;
-    global->game.playOpts[3] = lookupText;
-    global->game.playOpts[4] = retourText;
+    global->game.playOpts[0] = global->consts.hostText;
+    global->game.playOpts[1] = global->consts.clientText;
+    global->game.playOpts[2] = global->consts.localText;
+    global->game.playOpts[3] = global->consts.lookupText;
+    global->game.playOpts[4] = global->consts.retourText;
     global->game.clientTabList = malloc(10 * sizeof(char *));
 
 
     // ----UI State Initialization---- //
-    global->ui.color_knob1.y = color_rect.y;
-    global->ui.color_knob1.h = color_rect.h;
+    global->ui.color_knob1.y = global->consts.color_rect.y;
+    global->ui.color_knob1.h = global->consts.color_rect.h;
     global->ui.color_knob1.w = 20;
-    global->ui.color_knob1.x = (color_rect.x + color_rect.w) - global->ui.color_knob1.w;
-    global->ui.color_knob2.y = color_rect2.y;
-    global->ui.color_knob2.h = color_rect2.h;
+    global->ui.color_knob1.x = (global->consts.color_rect.x + global->consts.color_rect.w) - global->ui.color_knob1.w;
+    global->ui.color_knob2.y = global->consts.color_rect2.y;
+    global->ui.color_knob2.h = global->consts.color_rect2.h;
     global->ui.color_knob2.w = 20;
-    global->ui.color_knob2.x = (color_rect2.x + color_rect2.w) - global->ui.color_knob2.w;
-    global->ui.color_knob3.y = color_rect3.y;
-    global->ui.color_knob3.h = color_rect3.h;
+    global->ui.color_knob2.x = (global->consts.color_rect2.x + global->consts.color_rect2.w) - global->ui.color_knob2.w;
+    global->ui.color_knob3.y = global->consts.color_rect3.y;
+    global->ui.color_knob3.h = global->consts.color_rect3.h;
     global->ui.color_knob3.w = 20;
-    global->ui.color_knob3.x = (color_rect3.x + color_rect3.w) - global->ui.color_knob3.w;
-    global->ui.color_knob4.y = color_rect4.y;
-    global->ui.color_knob4.h = color_rect4.h;
+    global->ui.color_knob3.x = (global->consts.color_rect3.x + global->consts.color_rect3.w) - global->ui.color_knob3.w;
+    global->ui.color_knob4.y = global->consts.color_rect4.y;
+    global->ui.color_knob4.h = global->consts.color_rect4.h;
     global->ui.color_knob4.w = 20;
-    global->ui.color_knob4.x = (color_rect4.x + color_rect4.w) - global->ui.color_knob4.w;
+    global->ui.color_knob4.x = (global->consts.color_rect4.x + global->consts.color_rect4.w) - global->ui.color_knob4.w;
 
     global->ui.color_slider_value = 1.0f;
     global->ui.color_slider_value2 = 1.0f;

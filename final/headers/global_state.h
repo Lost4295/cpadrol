@@ -143,15 +143,65 @@ typedef struct GameState {
     int first;
 } GameState;
 
+typedef struct Consts {
+    int DT_REG;
+    int colorR;
+    int colorG;
+    int colorB;
+    int colorA;
+    unsigned int PORT;
+
+    char *playText;
+    char *replayText;
+    char *settingsText;
+    char *quitText;
+    char *hostText;
+    char *clientText;
+    char *lookupText;
+    char *localText;
+    char *musicText;
+    char *retourText;
+    char *rtmText;
+    char *mscolorText;
+    char *mpseudoText;
+    char *loopText;
+    char *autooText;
+
+    char *echtoexText;
+
+
+    SDL_Rect authors;
+    SDL_Rect rect;
+    SDL_Rect dst;
+    SDL_Rect recte;
+    SDL_Rect rectt;
+    SDL_Rect title;
+    SDL_Rect fin;
+    SDL_Color black_color;
+    SDL_Color red_color;
+    SDL_Color yellow_color;
+    SDL_Color white_color;
+
+    SDL_Rect color_rect;
+    SDL_Rect color_rect2;
+    SDL_Rect color_rect3;
+    SDL_Rect color_rect4;
+    SDL_Rect hcolor_rect;
+    SDL_Rect hcolor_rect2;
+    SDL_Rect hcolor_rect3;
+    SDL_Rect hcolor_rect4;
+    bool flagSecretYlan;
+    bool flagSecretMathis;
+    bool flagSecretZacharie;
+} Consts;
+
 typedef struct Global {
     AppContext app;
     UIState ui;
     AudioState audio;
     NetworkState net;
     GameState game;
-    bool flagSecretYlan;
-    bool flagSecretMathis;
-    bool flagSecretZacharie;
+    Consts consts;
 } Global;
 
 Global * init_global_state();
