@@ -3,41 +3,36 @@ project(cpadrol C)
 
 set(CMAKE_C_STANDARD 11)
 
-# --- SDL2 local folder (Windows, libs incluses dans ton repo) ---
-# On ajoute juste le dossier include/ et le dossier lib/
+# --- SDL2: includes + libs localisés dans final/SDL2 ---
 include_directories(final/SDL2/include)
-
-# Si tu as des .dll + .lib dans final/SDL2/lib
-link_directories(final)
-link_directories(final/SDL2)
+link_directories(final/SDL2/lib)
 
 # --- Sources du projet ---
 set(SOURCES
+        final/menu.c         # contient main()
         final/functions2.c
-        final/menu.c
-        final/consts.c
-        final/headers/include.h
-        final/headers/consts.h
-        final/headers/audio.h
-        final/headers/files.h
-        final/utils.h
-        final/headers/graphics.h
-        final/headers/menu.h
-        final/headers/controller.h
-        final/headers/network.h
-        final/headers/replay.h
-        final/headers/game.h
-        final/headers/global_state.h
         final/consts.c
 )
 
 add_executable(cpadrol ${SOURCES})
+file(GLOB SDL_DLLS "${CMAKE_SOURCE_DIR}/final/SDL2/bin/*.dll")
+
+foreach(dll ${SDL_DLLS})
+    add_custom_command(TARGET cpadrol POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${dll}"
+            $<TARGET_FILE_DIR:cpadrol>
+    )
+endforeach()
 
 # --- Linking des libs SDL2 ---
 target_link_libraries(cpadrol
+        SDL2main
         SDL2
         SDL2_image
         SDL2_mixer
         SDL2_ttf
         SDL2_net
+        ws2_32
 )
+add_definitions(-DSDL_MAIN_HANDLED)

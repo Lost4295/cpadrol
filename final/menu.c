@@ -29,7 +29,6 @@ void free_everything(Global *global);
 int check_for_config(Global *global);
 
 int main(int argc, char *argv[]) {
-
     int secret = checkForSecret(argc, argv);
     Global *global = init_global_state();
     if (!global) {
@@ -42,6 +41,7 @@ int main(int argc, char *argv[]) {
 
     int statut = EXIT_FAILURE;
     if (init(global) < 0) {
+        printf("Failed to init !!");
         free_everything(global);
         free_global_state(global);
         return EXIT_FAILURE;
@@ -737,7 +737,7 @@ int main(int argc, char *argv[]) {
         }
         SDL_Delay(5);
     }
-
+    printf("Byeeeee");
     statut = EXIT_SUCCESS;
     SDL_StopTextInput();
     free_everything(global);
