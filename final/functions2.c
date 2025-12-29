@@ -1975,7 +1975,7 @@ int receiveMove(Global *global) {
     return SDLNet_Read32(&netCol);
 }
 
-char **listenForBroadcasts(int *ccpt, char **ctab) {
+char **listenForBroadcasts( Global * global) {
     UDPsocket udpSocket;
     UDPpacket *packet;
 
@@ -1991,21 +1991,21 @@ char **listenForBroadcasts(int *ccpt, char **ctab) {
         exit(EXIT_FAILURE);
     }
 
-    ccpt = 0;
+    global->net.clientCount = 0;
     for (int i = 0; i < 150; i++) {
         printf("En attente d'un message de broadcast...\n");
         printf("i = %d\n", i);
         if (SDLNet_UDP_Recv(udpSocket, packet)) {
             printf("Reçu un message de broadcast: %s\n", (char *) packet->data);
-            ctab[*ccpt] = (char *) packet->data;
-            ccpt++;
+            global->net.clientList[global->net.clientCount] = (char *) packet->data;
+            global->net.clientCount++;
         }
         SDL_Delay(100); // Attente de 10s
     }
 
     SDLNet_FreePacket(packet);
     SDLNet_UDP_Close(udpSocket);
-    return ctab;
+    return global->net.clientList;
 }
 
 void broadcastPlayerInfo(const char *playerName, const char *broadcastIP) {
@@ -2037,8 +2037,8 @@ void broadcastPlayerInfo(const char *playerName, const char *broadcastIP) {
     SDLNet_UDP_Close(udpSocket);
 }
 
-void printClientMenu(char **tab, Global *global, const int *ccpt, int *fmenu, int *fchserv) {
-    if (*ccpt == 0) {
+void printClientMenu(char **tab, Global *global, int *fmenu, int *fchserv) {
+    if (global->net.clientCount == 0) {
         printf("Aucun serveur trouvé.\n");
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Aucun serveur trouvé", "Aucun serveur trouvé.", NULL);
         *fmenu = 1;
@@ -2053,25 +2053,25 @@ void printClientMenu(char **tab, Global *global, const int *ccpt, int *fmenu, in
         }
         img_texture = SDL_CreateTextureFromSurface(global->app.renderer, image);
         SDL_RenderCopy(global->app.renderer, img_texture, NULL, NULL);
-        SDL_Rect rects[*ccpt];
-        for (int j = 0; j < *ccpt; j++) {
+        SDL_Rect rects[global->net.clientCount];
+        for (int j = 0; j < global->net.clientCount; j++) {
             rects[j].x = global->app.width / 2;
-            rects[j].y = global->app.height / *ccpt * (j + 1);
+            rects[j].y = global->app.height / global->net.clientCount * (j + 1);
             rects[j].h = 100;
             rects[j].w = 100;
         }
-        for (int i = 0; i < *ccpt; i++) {
+        for (int i = 0; i < global->net.clientCount; i++) {
             printText(global->app.font, global->app.renderer, white_color, tab[i], &rects[i], black_color);
         }
         SDL_RenderPresent(global->app.renderer);
         printf("Serveurs trouvés :\n");
-        for (int i = 0; i < *ccpt; i++) {
+        for (int i = 0; i < global->net.clientCount; i++) {
             printf("%d. %s\n", i, tab[i]);
         }
     }
 }
 
-void chooseClientMenu(char **tab, int num, Global *global, int ccpt) {
+void chooseClientMenu(char **tab, int num, Global *global) {
     SDL_RenderClear(global->app.renderer);
     SDL_Surface *image = IMG_Load("images/p.jpg");
     SDL_Texture *img_texture = NULL;
@@ -2080,14 +2080,14 @@ void chooseClientMenu(char **tab, int num, Global *global, int ccpt) {
     }
     img_texture = SDL_CreateTextureFromSurface(global->app.renderer, image);
     SDL_RenderCopy(global->app.renderer, img_texture, NULL, NULL);
-    SDL_Rect rects[ccpt];
-    for (int j = 0; j < ccpt; j++) {
+    SDL_Rect rects[global->net.clientCount];
+    for (int j = 0; j < global->net.clientCount; j++) {
         rects[j].x = global->app.width / 2;
-        rects[j].y = global->app.height / ccpt * (j + 1);
+        rects[j].y = global->app.height / global->net.clientCount * (j + 1);
         rects[j].h = 100;
         rects[j].w = 100;
     }
-    for (int i = 0; i < ccpt; i++) {
+    for (int i = 0; i < global->net.clientCount; i++) {
         if (i == num) {
             printText(global->app.font, global->app.renderer, yellow_color, tab[i], &rects[i], black_color);
         } else {

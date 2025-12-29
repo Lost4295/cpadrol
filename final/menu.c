@@ -14,13 +14,9 @@
 
 int num = 0, nus = 0, nup = 0, nuc = 0, nuch = 0;
 int fmplay = 0, fmreplay = 0, fccolor = 0, fsettings = 0, fmenu = 0, fchserv = 0, fplay = 0, fconfig = 1, freplay = 0,
-        fchmusic = 0;
+        fchmusic = 0; // Flags pour dire où on est dans l'app !!!
 int ccpt = 0;
 
-
-int joueurActuel = 1;
-
-int first = 0;
 
 // TODO : Implémenter le multijoueur
 // TODO Voir l'envoi du pseudo avec EEEE
@@ -189,7 +185,7 @@ int main(int argc, char *argv[]) {
                             printmusicfiles(global, global->audio.currentMusic);
                         }
                         if (fchserv) {
-                            (nuch == 0) ? nuch = ccpt - 1 : nuch--;
+                            (nuch == 0) ? nuch = global->net.clientCount - 1 : nuch--;
                             chooseClientMenu(global->net.clientList, nuch);
                         }
                         break;
@@ -226,8 +222,8 @@ int main(int argc, char *argv[]) {
                     left:
                         printf("sym left\n '%s'\n", global->net.player1ps);
                         if ((fplay && global->net.isLocal && !global->game.ended) ||
-                            (fplay && global->net.isServer && joueurActuel == 1) ||
-                            (fplay && global->net.isClient && joueurActuel == 2)) {
+                            (fplay && global->net.isServer && global->game.joueur == 1) ||
+                            (fplay && global->net.isClient && global->game.joueur == 2)) {
                             (nuc == 0) ? nuc = 6 : nuc--;
                             printf("sym left : nuc = %d\n", nuc);
                             loadTableau(global);
@@ -239,8 +235,8 @@ int main(int argc, char *argv[]) {
                     right:
                         printf("sym right\n");
                         if ((fplay && global->net.isLocal && !global->game.ended) ||
-                            (fplay && global->net.isServer && joueurActuel == 1) ||
-                            (fplay && global->net.isClient && joueurActuel == 2)) {
+                            (fplay && global->net.isServer && global->game.joueur == 1) ||
+                            (fplay && global->net.isClient && global->game.joueur == 2)) {
                             (nuc == 6) ? nuc = 0 : nuc++;
                             printf("sym right : nuc = %d\n", nuc);
                             loadTableau(global);
@@ -462,8 +458,8 @@ int main(int argc, char *argv[]) {
                                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Recherche de serveurs",
                                                              "La fonction avait pour but d'effectuer une recherche asynchrone de joueurs. Une fois les joueurs trouvés, elle affichait une liste de ces mêmes joueurs.\n Il fallait ensuite choisir la personne avec qui l'on voulait jouer, pour que celle-ci ne reçoive une notification de demande de connexion, qu'elle devait accepter, ou non, si elle voulait jouer.\n Cette fonction n'est pas réalisable en C, mais on a commencé à la réaliser.",
                                                              NULL);
-                                    char **tab = listenForBroadcasts();
-                                    printClientMenu(tab);
+                                    char **tab = listenForBroadcasts(global);
+                                    printClientMenu(tab, global);
                                     break;
                                 case 4:
                                     fmenu = 1;
@@ -486,7 +482,7 @@ int main(int argc, char *argv[]) {
                             fmenu = 1;
                             global->net.isLocal = 0;
                             nuc = 0;
-                            joueurActuel = 1;
+                            global->game.joueur = 1;
                             closereplay(global);
                             createTab(global);
                             print_menu_opts(global, num);
@@ -519,7 +515,7 @@ int main(int argc, char *argv[]) {
                             loadTableau(global);
                             print_turn(global);
                         } else if (global->net.isClient && fplay && !global->game.ended &&
-                                   joueurActuel == 2) // clientText turn -> serveur
+                                   global->game.joueur == 2) // clientText turn -> serveur
                         {
                             SDL_RenderClear(global->app.renderer);
                             loadTableau(global);
@@ -527,7 +523,7 @@ int main(int argc, char *argv[]) {
                             sendMove(global, nuc);
                             InsertCoin(global, nuc);
                             SDL_RenderPresent(global->app.renderer);
-                        } else if (global->net.isServer && fplay && !global->game.ended && joueurActuel == 1) {
+                        } else if (global->net.isServer && fplay && !global->game.ended && global->game.joueur == 1) {
                             SDL_RenderClear(global->app.renderer);
                             loadTableau(global);
                             SDL_Delay(10);
@@ -724,14 +720,14 @@ int main(int argc, char *argv[]) {
         }
         if (fplay && !global->game.ended && (global->net.isClient || global->net.isServer)) {
             print_turn(global);
-            if (global->net.isClient && joueurActuel == 1) {
+            if (global->net.isClient && global->game.joueur == 1) {
                 int ec = receiveMove(global);
                 SDL_RenderClear(global->app.renderer);
                 printTab(global);
                 loadTableau(global);
                 InsertCoin(global);
                 SDL_RenderPresent(global->app.renderer);
-            } else if (global->net.isServer && joueurActuel == 2) {
+            } else if (global->net.isServer && global->game.joueur == 2) {
                 int ec = receiveMove(global);
                 SDL_RenderClear(global->app.renderer);
                 printTab(global);

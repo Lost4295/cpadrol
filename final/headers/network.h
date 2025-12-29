@@ -24,7 +24,7 @@ int receiveSize(Global* global);
 void sendPseudo(Global* global, int len);
 void receivePseudo(Global* global, int len);
 
-char **listenForBroadcasts(int *ccpt, char **ctab);
+char **listenForBroadcasts( Global * global);
 void broadcastPlayerInfo(const char *player1ps, const char *ip);
 
 void createReplay(Global* global, int len);
